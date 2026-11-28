@@ -38,6 +38,11 @@ jobs:
           python -m playwright install --with-deps chromium firefox webkit
       - name: Test native offline operation in three browser engines and four viewports
         run: python stage20-qualification.py
+      - name: Play all eleven flagship episodes through real movement and room interactions
+        run: |
+          AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage20/flagship python stage19-playthrough.py 26 51 76 101 126 151 176 201 226 251 276 --modes pointer --workers 2
+      - name: Build inspected flagship screenshot evidence
+        run: python stage20-contact-sheet.py
       - name: Validate documented release gates
         run: python stage20-release-gates.py
       - uses: actions/upload-artifact@v4
