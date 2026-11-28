@@ -50,10 +50,34 @@ with sync_playwright() as pw:
     assert page.evaluate('ALLY_STAGE20_VENUE_QA.active()'),'No venue environment loaded'
     assert page.evaluate('ALLY_ROOM_QA.spatial().valid'),'Character inside wall geometry'
     assert page.evaluate('ALLY_ROOM_QA.architecture().fixtureCount')>0,'Missing physical fixtures'
-    dims=page.evaluate("""()=>{const canvas=document.querySelector('#aq-room-canvas').getBoundingClientRect(),goal=document.querySelector('.aq-room-goal').getBoundingClientRect(),btn=document.querySelector('#aq-room-action').getBoundingClientRect();return{canvas:[canvas.width,canvas.height],goal:[goal.left,goal.top,goal.right,goal.bottom],button:[btn.left,btn.top,btn.right,btn.bottom]}}""")
+    dims=page.evaluate("""()=>{
+      const canvas=document.querySelector('#aq-room-canvas').getBoundingClientRect();
+      const goalEl=document.querySelector('.aq-room-goal'),textEl=document.querySelector('#aq-room-goal');
+      const goal=goalEl.getBoundingClientRect(),btn=document.querySelector('#aq-room-action').getBoundingClientRect();
+      const intersects=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+      const controls=[...document.querySelectorAll('#aq-room .aq-room-controls button')];
+      return {canvas:[canvas.width,canvas.height],goal:[goal.left,goal.top,goal.right,goal.bottom],button:[btn.left,btn.top,btn.right,btn.bottom],
+        goalText:textEl.textContent.trim(),textColor:getComputedStyle(textEl).color,goalBackground:getComputedStyle(goalEl).backgroundColor,
+        controlOverlap:controls.reduce((total,button)=>total+intersects(goal,button.getBoundingClientRect()),0)};
+    }""")
     assert abs(dims['canvas'][0]-width)<=2 and abs(dims['canvas'][1]-height)<=2,('Canvas not full-screen',dims)
     assert 0<=dims['goal'][0]<dims['goal'][2]<=width+2 and 0<=dims['goal'][1]<dims['goal'][3]<=height+2,('Goal clipped',dims)
     assert 0<=dims['button'][0]<dims['button'][2]<=width+2 and 0<=dims['button'][1]<dims['button'][3]<=height+2,('Action button clipped',dims)
+    # Geometry alone missed a real dark-on-dark objective and controls hiding
+    # the task prompt. Assert readable pixel-independent contrast and separation.
+    import re
+    def luminance(rgb_css):
+     values=[float(x)/255 for x in re.findall(r'\\d+(?:\\.\\d+)?',rgb_css)[:3]]
+     assert len(values)==3,('Could not interpret CSS color',rgb_css)
+     linear=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in values]
+     return .2126*linear[0]+.7152*linear[1]+.0722*linear[2]
+    lighter=max(luminance(dims['textColor']),luminance(dims['goalBackground']))
+    darker=min(luminance(dims['textColor']),luminance(dims['goalBackground']))
+    contrast=(lighter+.05)/(darker+.05)
+    assert dims['goalText'],'Objective text is empty'
+    assert contrast>=4.5,('Objective contrast below 4.5:1',contrast,dims)
+    assert dims['controlOverlap']<=1,('Touch controls obscure the objective',dims)
+    info['goalContrast']=round(contrast,2)
     assert not errors,errors
     page.screenshot(path=str(OUT/f'{profile}-world-{(index//25)+1:02}.png'))
     info.update(status='pass',geometry=dims)
