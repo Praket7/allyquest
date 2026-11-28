@@ -167,40 +167,7 @@ if (compiledPack.levels.length > 6) {
       breathe=1+.0045*Math.sin(t*2.3+seed),lean=.007*Math.sin(t*.9+seed);
     rx.save();rx.translate(x,y);rx.rotate(lean);oldRoomSprite18(who,0,0,h*breathe,pose,face);rx.restore();
   };
-  // A brief reaching motion uses the actual target position and follows the action
-  // window. It does not pretend the character has handed over real food.
-  const oldSceneCharacter18=sceneCharacter;
-  sceneCharacter=function(r,now,dt,walking){
-    oldSceneCharacter18(r,now,dt,walking);
-    if(preferences.reducedMotion||walking||r.actionTime<=0||!r.actionObject)return;
-    const o=roomObject(r.actionObject);if(!o)return;
-    let X=sx(r.x,r.z),Y=sy(r.z),h=156*zscale(r.z),tx=sx(o.wx,o.wz),
-      ty=sy(o.wz)-(o.surface?fixtureHeight(o.surface):0)-20;
-    const distance=Math.hypot(tx-X,ty-(Y-h*.52));
-    if(distance>155)return; // no cartoon arms stretched across an entire room
-    const u=Math.min(1,Math.max(0,(.52-r.actionTime)/.34)),
-      ease=Math.sin(Math.PI*Math.min(1,u)),pulse=(1+Math.sin(now/100))/2,
-      dir=r.face||1,startX=X+dir*h*.22,startY=Y-h*.52,
-      endX=startX+(tx-startX)*Math.min(.78,.4+ease*.35),
-      endY=startY+(ty-startY)*Math.min(.78,.4+ease*.35)+pulse*3;
-    rx.save();rx.lineCap='round';
-    const sleeve=r.hero==='maya'?'#8768ba':r.hero==='ari'?'#8b77bd':r.hero==='leo'?'#bd744b':'#b78c46';
-    rx.beginPath();rx.moveTo(startX,startY);rx.quadraticCurveTo(startX+dir*11,startY-6,endX-dir*9,endY+6);
-    rx.strokeStyle='#283e4a8a';rx.lineWidth=12;rx.stroke();rx.strokeStyle=sleeve;rx.lineWidth=9;rx.stroke();
-    aqEllipse(endX,endY,6,5,'#f0c79e','#be866b');aqSpecular(endX-1,endY-2,3,2);
-    const name=String(o.type||o.id||'');
-    if(/sink|counter|rack|sponge/.test(name)){
-      aqRounded(endX-7,endY-3,15,7,'#f3d67e','#bc9c4d',3);
-      for(let i=0;i<3;i++)aqEllipse(endX+12+(i*5),endY-9-i*3,2,3,'#ecfbf6','#9ccbd0');
-    } else if(/label|package|receipt|docket|card|paper|reference/.test(name)){
-      rx.save();rx.translate(endX,endY-6);rx.rotate(Math.sin(now/135)*.10);
-      aqRounded(-10,-12,20,24,'#fdf7e7','#d2c2a2',2);
-      for(let j=0;j<3;j++)aqLine(-6,-6+j*5,6,-6+j*5,'#698b8d',1);rx.restore();
-    } else if(/book|board|note/.test(name)){
-      aqRounded(endX-9,endY-8,18,17,'#d6e2d7','#688c8f',2);
-    }
-    rx.restore();
-  };
+  // Use whole-character poses only. Detached procedural limbs caused visual defects.
   // Autonomous pupils yield room around the adult and the player. The agent's
   // authored goal and path are preserved; this only adds local collision-aware
   // steering so a conversation cannot visually merge two character sprites.

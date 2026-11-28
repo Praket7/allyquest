@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory() as d:
   assert s.count(old)==1,(old[:120],s.count(old));s=s.replace(old,new,1)
  patch("if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeCase()}else e.stopPropagation()","if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();const z=dlg.querySelector('.aq19-product-art[data-zoom=true] .aq-photo-zoom');if(z){z.click();return}closeCase()}else e.stopPropagation()")
  patch("let progress=loadJSON(storeKey,{unlocked:1,completed:{},selected:null,totalStars:0});let preferences=", "let progress=loadJSON(storeKey,{unlocked:1,completed:{},selected:null,totalStars:0});if(!progress.completed||typeof progress.completed!=='object'||Array.isArray(progress.completed))progress.completed={};let preferences=")
+ patch(' function openCase(r,o,c){',(P/'stage21-kid-investigation.js').read_text()+'\n function openCase(r,o,c){')
  # Store the generated art in one compressed source asset or ordered binary parts.
  art=P/'stage19-art.js'
  if art.exists():asset=art.read_bytes()
