@@ -23,7 +23,20 @@ if(compiledPack.worlds?.length===12){
    const value=stored[level.id];
    if(!value||value.complete!==true)break;
    if(!Number.isInteger(value.stars)||value.stars<0||value.stars>5)throw Error('A completed adventure has invalid stars.');
-   completed[level.id]={complete:true,stars:value.stars};count++;
+   const record={complete:true,stars:value.stars};
+   if(value.bestTime!==undefined){
+    if(typeof value.bestTime!=='number'||!Number.isFinite(value.bestTime)||value.bestTime<0)throw Error('A completed adventure has invalid timing data.');
+    record.bestTime=value.bestTime;
+   }
+   if(value.plays!==undefined){
+    if(!Number.isInteger(value.plays)||value.plays<0)throw Error('A completed adventure has invalid replay data.');
+    record.plays=value.plays;
+   }
+   if(value.badges!==undefined){
+    if(!Array.isArray(value.badges)||value.badges.length>30||value.badges.some(b=>typeof b!=='string'||b.length>80))throw Error('A completed adventure has invalid badge data.');
+    record.badges=[...value.badges];
+   }
+   completed[level.id]=record;count++;
   }
   const selected=validHeroes20.has(data.progress.selected)?data.progress.selected:'ethan';
   const totalStars=Object.values(completed).reduce((n,x)=>n+x.stars,0);
