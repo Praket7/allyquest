@@ -11,7 +11,7 @@ if(compiledPack.worlds?.length===12){
  #overlay .aq20-save-actions{display:flex;gap:8px;flex-wrap:wrap}
  #overlay .aq20-save-actions button{min-height:44px;min-width:130px;border-radius:7px;border:1px solid #b2a37e;background:#fff1d5;color:#3a3027;font:700 13px system-ui;padding:8px 13px;cursor:pointer}
  #overlay .aq20-save-actions button:focus-visible{outline:3px solid #4f98bd;outline-offset:3px}
- #overlay .aq20-save-status{min-height:1.35em;color:#382b20}
+ #overlay .aq20-save-status{min-height:1.35em;color:#fff1d5}
  #overlay .aq20-save input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
  `;document.head.append(style20);
  function checkedBackup20(data){
