@@ -42,7 +42,7 @@ with sync_playwright() as pw:
    assert t
    if mode=='pointer':tap(t.get('aimX',t['x']),t.get('aimY',t['y']))
    else:p.locator('#aq22-club-action').click()
-   p.wait_for_function('n=>ALLY_STAGE22_LIFE_QA.club().step===n',i+1)
+   p.wait_for_function('n=>ALLY_STAGE22_LIFE_QA.club().step===n',arg=i+1)
    p.wait_for_timeout(690 if name=='sport' else 150)
   assert name in p.evaluate('ALLY_STAGE22_LIFE_QA.projects()')
   p.screenshot(path=str(Q/(name+'-complete.png')))
