@@ -1,0 +1,9 @@
+# Stage 22B–G adventure life — first integrated implementation
+Baseline: c8adf35 (all seven PR workflows passed; exact commit fast-forwarded to main).
+Sources and design rationale:
+- https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109 — objective clarity; locate the next required object, progressive hint after 8 seconds, optional directions; no answer disclosure.
+- https://gameaccessibilityguidelines.com/indicate-allow-reminder-of-current-objectives-during-gameplay/ and https://gameaccessibilityguidelines.com/use-simple-clear-language/ — short next-action wording, visible arrows and accessible buttons.
+- Habgood & Ainsworth (2011), https://doi.org/10.1080/10508406.2010.508029 — meaningful intrinsic integration in educational games; this does not prove medical/educational efficacy here.
+- https://www.nintendo.com/en-gb/News/2023/October/Ask-the-Developer-Vol-11-Super-Mario-Bros-Wonder-Chapter-1-2460393.html — differentiated course changes and play, not copied artwork.
+Implementation: 12 five-chapter narrative arcs, contextual chapter-opening dialogue, world-completion souvenirs, spatial guidance using graph target and actual camera projection, original low-gain generated music per world and footstep/door/water foley, whole-sprite identity-safe animation envelopes, persistent explorable clubhouse with earned keepsakes, independent visitor movement, model building, delivery sorting, leaf discovery, ball aiming and cooperative banner activities. All workshop activities are non-food and optional, never alter required graphs or unlock campaign levels. Emergency scenarios excluded from bonus puzzles and nonessential feedback.
+Scope: an integrated first pass, not individual reauthoring of all 300 adventures, skeletal rigs, a recorded orchestral soundtrack, or human-validated production readiness. Keep independent clinical, educator, child, device and asset-rights review as separate gates.

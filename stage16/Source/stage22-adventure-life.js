@@ -175,7 +175,7 @@
  function music22(t){
   if(!audioOK()||blocked()||dialog||isEmergency()||gameMode==='playing'&&paused)return;
   if(!['playing','room'].includes(gameMode)&&!club.open)return;
-  const w=club.open?0:idx();if(w!==lastScore){lastScore=w;musicBeat=0;audioNext=t}
+  const w=idx();if(w!==lastScore){lastScore=w;musicBeat=0;audioNext=t}
   if(t<audioNext)return;
   const melody=scores[w],n=melody[musicBeat%melody.length],beat=musicBeat++;
   const speed=[.52,.46,.43,.58,.38,.49,.51,.44,.63,.59,.39,.51][w];
@@ -271,7 +271,7 @@
   if(!a)return null;
   if(i>=3)return null;
   if(a.id==='trail')return {x:leafSpots[i][0],y:leafSpots[i][1],name:a.items[i],kind:'find'};
-  if(a.id==='sport')return visit.carry?{x:sportsSpots[i][0],y:sportsSpots[i][1],name:a.items[i],kind:'kick'}:{x:sourceSpots[1][0],y:sourceSpots[1][1],name:'Ball',kind:'pick'};
+  if(a.id==='sport')return visit.carry?{x:445,y:404,name:'Kick line',kind:'kick',aim:a.items[i],aimX:sportsSpots[i][0],aimY:sportsSpots[i][1]}:{x:sourceSpots[1][0],y:sourceSpots[1][1],name:'Ball',kind:'pick'};
   if(!visit.carry)return {x:sourceSpots[i][0],y:sourceSpots[i][1],name:a.items[i],kind:'pick'};
   const p=a.id==='delivery'?shelfSpots[i]:a.dest;return {x:p[0],y:p[1],name:a.id==='delivery'?'Matching shelf':a.id==='coop'?'Friend':'Workbench',kind:'place'};
  }
@@ -280,12 +280,12 @@
   const t=currentTarget();
   if(!visit.activity){objText.textContent=earnedCount()?'Explore your clubhouse. Choose an activity or decorate.':'Welcome to your clubhouse. Explore or build a paper model.';detail.textContent=earnedDecor().length+' world keepsakes · '+saved.projects.filter(k=>activities.some(a=>a.id===k&&canPlay(a))).length+' workshop memories';}
   else if(!t){objText.textContent='Wonderful! Your project is finished.';detail.textContent='This memory stays in your clubhouse.';}
-  else {objText.textContent=t.kind==='pick'?'Pick up '+t.name+'.':t.kind==='find'?'Find the '+t.name+'.':t.kind==='kick'?'Kick at the '+t.name+'.':'Bring '+visit.carry+' to the '+t.name+'.';detail.textContent=(visit.step+1)+' of 3 · Walk or tap the target. Press E to act.'}
+  else {objText.textContent=t.kind==='pick'?'Pick up '+t.name+'.':t.kind==='find'?'Find the '+t.name+'.':t.kind==='kick'?'Aim at the '+t.aim+' from the kick line.':'Bring '+visit.carry+' to the '+t.name+'.';detail.textContent=(visit.step+1)+' of 3 · Walk or tap the target. Press E to act.'}
   control.replaceChildren();
   if(visit.activity){
-   const b=button(t?(t.kind==='pick'?'Pick up':t.kind==='find'?'Collect':t.kind==='kick'?'Kick':'Place'):'Return to clubhouse',()=>{if(!t){setActivity(null);return}walkTo(t.x,t.y,true)},'club-primary');b.id='aq22-club-action';control.append(b,button('Stop activity',()=>setActivity(null)));
+   const b=button(t?(t.kind==='pick'?'Pick up':t.kind==='find'?'Collect':t.kind==='kick'?'Kick at '+t.aim:'Place'):'Return to clubhouse',()=>{if(!t){setActivity(null);return}walkTo(t.x,t.y,true)},'club-primary');b.id='aq22-club-action';control.append(b,button('Stop activity',()=>setActivity(null)));
   }else{
-   control.append(button('Talk to friend',()=>{walkTo(705,300,false);visit.chat=visit.friend==='maya'?'Maya: I love the art corner. Let’s make something!':visit.friend==='leo'?'Leo: I’m practicing my passes. Want to try?':'Ari: I’ve got an idea for a paper model!';detail.textContent=visit.chat}),button('Change room color',()=>{saved.finish=(saved.finish+1)%finishes.length;saveClub();detail.textContent=finishes[saved.finish];drawClub(performance.now())}));
+   control.append(button('Talk to friend',()=>{walkTo(visit.friendX-38,visit.friendY,false);visit.chat=visit.friend==='maya'?'Maya: I love the art corner. Let’s make something!':visit.friend==='leo'?'Leo: I’m practicing my passes. Want to try?':'Ari: I’ve got an idea for a paper model!';detail.textContent=visit.chat}),button('Change room color',()=>{saved.finish=(saved.finish+1)%finishes.length;saveClub();detail.textContent=finishes[saved.finish];drawClub(performance.now())}));
    const dec=earnedDecor();
    if(dec.length){control.append(button('Show / hide keepsake',()=>{const i=dec[visit.decorCursor%dec.length].i;visit.decorCursor++;saved.placed=saved.placed.includes(i)?saved.placed.filter(n=>n!==i):[...saved.placed.filter(n=>earnedWorld(n)),i].slice(-6);saveClub();detail.textContent=(saved.placed.includes(i)?'Displayed: ':'Stored: ')+arcs[i][2];drawClub(performance.now())}))}
   }
@@ -298,7 +298,7 @@
  }
  function walkTo(x,y,act=false){
   if(!visit||!club.open)return;
-  visit.destination={x:Math.max(52,Math.min(848,x)),y:Math.max(226,Math.min(468,y))};visit.pending=act;
+  visit.destination={x:Math.max(52,Math.min(848,x)),y:Math.max(248,Math.min(468,y))};visit.pending=act;
   if(preferences.reducedMotion||Math.hypot(x-visit.x,y-visit.y)<6){visit.x=visit.destination.x;visit.y=visit.destination.y;visit.destination=null;if(act){visit.pending=false;perform()}}
  }
  function perform(){
@@ -306,7 +306,7 @@
   const a=visit.activity;
   if(t.kind==='pick'){visit.carry=t.name;rustle('wood');tone(67,.18,.013)}
   else{
-   if(t.kind==='kick'){visit.ballFlight={x:visit.x,y:visit.y,tx:t.x,ty:t.y,start:performance.now()};tone(55,.2,.016,'triangle')}
+   if(t.kind==='kick'){visit.ballFlight={x:visit.x,y:visit.y,tx:t.aimX,ty:t.aimY,start:performance.now()};tone(55,.2,.016,'triangle')}
    else tone(72,.24,.012,'triangle');
    visit.carry=null;visit.step++;
    if(visit.step===3&&!hasProject(a)){saved.projects=[...saved.projects.filter(k=>activities.some(q=>q.id===k)),a.id];saveClub()}
@@ -350,6 +350,7 @@
   if(mode==='delivery'){shelf(126,130,94);shelf(398,130,94);shelf(660,130,94);for(let i=0;i<3;i++){const [x,y]=shelfSpots[i];round(x-28,y-15,56,20,['#a6c2d0','#a5c39e','#e0bd6f'][i],3);if(i<visit.step)crate(x,y-22,['#83a8bd','#8eb28a','#d4b268'][i],'')}}
   if(mode==='trail'){for(let i=0;i<3;i++){let [x,y]=leafSpots[i];if(i>=visit.step){ellipse(x,y+3,30,7,'#9aab6b88');leaf(x,y,['#a7b768','#7caa86','#c4a363'][i])}}}
   if(mode==='sport'){
+   round(345,407,200,4,'#e9e1b9',2);textAt('KICK LINE',445,435,10);
    for(let i=0;i<3;i++){const [x,y]=sportsSpots[i];shade(x,y+4,33,8);round(x-35,y-35,70,38,'#6a8f87',5);round(x-29,y-30,58,29,i<visit.step?'#9dc7a5':'#eee6c7',3);textAt(i<visit.step?'✓':String(i+1),x,y-10,21)}
    if(!visit.carry&&!visit.ballFlight&&visit.step<3){const [x,y]=sourceSpots[1];ellipse(x,y+2,18,6,'#394d4427');ellipse(x,y-10,15,15,'#f4ebd4');ellipse(x,y-10,7,7,'#8eab9f')}
   }
@@ -360,15 +361,16 @@
   }
   // Warm, low-profile rug. It is floor art, not an invisible obstacle.
   if(!mode){ellipse(448,380,176,70,'#c5ad87');ellipse(448,380,164,62,'#e2d4ae');ellipse(448,380,148,53,'#9bb8a4');ellipse(448,380,138,46,'#d9d5b2')}
-  const friendY=mode==='coop'?241:300;
+  const friendY=mode==='coop'?241:visit.friendY;
   const moving=!!visit.destination;
   const heroPose=moving?[1,2,3,2][Math.floor(visit.stride/21)%4]:visit.carry?7:0;
-  const fX=mode==='coop'?695:705;
-  const actors=[{who:visit.friend,x:fX,y:friendY,h:103,pose:0,face:-1},{who:visit.hero,x:visit.x,y:visit.y,h:114,pose:heroPose,face:visit.face}].sort((a,b)=>a.y-b.y);
+  const fX=mode==='coop'?695:visit.friendX;
+  const actors=[{who:visit.friend,x:fX,y:friendY,h:103,pose:visit.friendMoving?[1,2,3,2][Math.floor(visit.friendStride/21)%4]:0,face:visit.friendFace},{who:visit.hero,x:visit.x,y:visit.y,h:114,pose:heroPose,face:visit.face}].sort((a,b)=>a.y-b.y);
   for(const p of actors)avatar(p.who,p.x,p.y,p.h,p.pose,p.face);
   if(visit.carry){const X=visit.x+visit.face*25,Y=visit.y-42;if(mode==='sport')ellipse(X,Y,13,13,'#eee6cb');else crate(X,Y+10,'#c2a57a','')}
-  if(visit.ballFlight){const f=visit.ballFlight,u=preferences.reducedMotion?1:Math.min(1,(now-f.start)/320),x=f.x+(f.tx-f.x)*u,y=f.y+(f.ty-f.y)*u-Math.sin(Math.PI*u)*43;ellipse(x,y-8,11,11,'#f8eed4');if(u>=1)visit.ballFlight=null}
+  if(visit.ballFlight){const f=visit.ballFlight,u=preferences.reducedMotion?1:Math.min(1,(now-f.start)/620),x=f.x+(f.tx-f.x)*u,y=f.y+(f.ty-f.y)*u-Math.sin(Math.PI*u)*43;ellipse(x,y-8,11,11,'#f8eed4');if(u>=1)visit.ballFlight=null}
   const t=currentTarget();
+  if(t?.kind==='kick'){cc.strokeStyle='#315f5570';cc.setLineDash([7,7]);line(t.x,t.y,t.aimX,t.aimY,'#315f5590',2);cc.setLineDash([]);ellipse(t.aimX,t.aimY-38,8,8,'#f3d583');}
   if(t){cc.strokeStyle='#f7e8a3';cc.lineWidth=4;cc.beginPath();cc.ellipse(t.x,t.y+2,32,13,0,0,Math.PI*2);cc.stroke();cc.strokeStyle='#3f7768';cc.lineWidth=1.5;cc.stroke();poly([[t.x,t.y-58],[t.x-9,t.y-72],[t.x+9,t.y-72]],'#3f7768');textAt(t.name,t.x,t.y-80,12)}
   else if(!mode){textAt(visit.friend[0].toUpperCase()+visit.friend.slice(1),fX,friendY+14,12)}
   if(!mode&&saved.projects.some(k=>activities.some(a=>a.id===k&&canPlay(a)))){round(157,47,98,21,'#e5d3a9',3);textAt('Workshop memories',206,61,10)}
@@ -377,8 +379,15 @@
   if(!club.open||!visit)return;
   const dt=Math.min(.06,Math.max(0,(now-clubLast)/1000));clubLast=now;
   let dx=(clubKeys.has('ArrowRight')||clubKeys.has('KeyD')?1:0)-(clubKeys.has('ArrowLeft')||clubKeys.has('KeyA')?1:0),dy=(clubKeys.has('ArrowDown')||clubKeys.has('KeyS')?1:0)-(clubKeys.has('ArrowUp')||clubKeys.has('KeyW')?1:0);
-  if(dx||dy){visit.destination=null;visit.pending=false;const n=Math.hypot(dx,dy);visit.x=Math.max(52,Math.min(848,visit.x+dx/n*260*dt));visit.y=Math.max(226,Math.min(468,visit.y+dy/n*260*dt));if(dx)visit.face=Math.sign(dx);visit.stride+=dt*260}
+  if(dx||dy){visit.destination=null;visit.pending=false;const n=Math.hypot(dx,dy);visit.x=Math.max(52,Math.min(848,visit.x+dx/n*260*dt));visit.y=Math.max(248,Math.min(468,visit.y+dy/n*260*dt));if(dx)visit.face=Math.sign(dx);visit.stride+=dt*260}
   else if(visit.destination){const d=visit.destination,x=d.x-visit.x,y=d.y-visit.y,n=Math.hypot(x,y),step=Math.min(n,300*dt);if(n>0){visit.x+=x/n*step;visit.y+=y/n*step;visit.stride+=step;if(Math.abs(x)>1)visit.face=Math.sign(x)}if(n<=step+.01){visit.destination=null;if(visit.pending){visit.pending=false;perform()}}}
+  // Friendly visitor has independent destinations and an idle dwell.
+  if(!preferences.reducedMotion&&!visit.activity&&!visit.chat){
+   const route=[[705,300],[630,330],[710,380],[780,310]];
+   const dest=route[visit.friendStop%route.length],dx=dest[0]-visit.friendX,dy=dest[1]-visit.friendY,n=Math.hypot(dx,dy);
+   if(n>4){const step=Math.min(n,58*dt);visit.friendX+=dx/n*step;visit.friendY+=dy/n*step;visit.friendFace=dx<0?-1:1;visit.friendStride+=step;visit.friendMoving=true}
+   else{visit.friendMoving=false;visit.friendDwell-=dt;if(visit.friendDwell<=0){visit.friendStop++;visit.friendDwell=3.6}}
+  }else visit.friendMoving=false;
   drawClub(now);
   clubFrame=requestAnimationFrame(tick);
  }
@@ -386,9 +395,9 @@
   if(club.open||isEmergency()&&fromRoom)return;
   if(!fromRoom&&gameMode!=='map')return;
   clubFromRoom=fromRoom;clubCaller=document.activeElement;clearInputs();roomKeys.clear();
-  const hero=aq21Core.includes(progress.selected)?progress.selected:aq21Core.includes(selectedCharacter)?selectedCharacter:'ethan';
+  const hero=typeof progress.selected==='string'&&art[progress.selected+'_00']?progress.selected:art[selectedCharacter+'_00']?selectedCharacter:'ethan';
   const friend=['maya','leo','ari','ethan'].find(n=>n!==hero);
-  visit={hero,friend,x:390,y:398,face:1,stride:0,decorCursor:0,activity:null,step:0,carry:null,destination:null,pending:false};
+  visit={hero,friend,x:390,y:398,face:1,stride:0,decorCursor:0,activity:null,step:0,carry:null,destination:null,pending:false,friendX:705,friendY:300,friendStop:0,friendDwell:3.6,friendFace:-1,friendMoving:false,friendStride:0};
   select.replaceChildren();
   for(const a of activities){const b=button(a.name,()=>setActivity(a));b.dataset.activity=a.id;b.disabled=!canPlay(a);b.title=b.disabled?'Complete '+a.min+' adventures to unlock':a.description;b.setAttribute('aria-pressed','false');select.append(b)}
   club.querySelector('#aq22-club-close').textContent=fromRoom?'Return to room':'Back to map';
@@ -403,7 +412,12 @@
  window.addEventListener('blur',()=>{clubKeys.clear();clubPointer=null});
  cv.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;clubPointer=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}});
  cv.addEventListener('pointercancel',()=>{clubPointer=null});
- cv.addEventListener('pointerup',e=>{if(clubPointer!==e.pointerId)return;clubPointer=null;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*900/b.width,y=(e.clientY-b.top)*500/b.height,t=currentTarget();if(t&&Math.hypot(x-t.x,y-t.y)<45)walkTo(t.x,t.y,true);else walkTo(x,y,false);cv.focus({preventScroll:true})});
+ cv.addEventListener('pointerup',e=>{if(clubPointer!==e.pointerId)return;clubPointer=null;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*900/b.width,y=(e.clientY-b.top)*500/b.height,t=currentTarget();if(t?.kind==='kick'&&y<270){
+   const aim=sportsSpots.findIndex(([X,Y])=>Math.hypot(x-X,y-Y)<65);
+   if(aim===visit.step){walkTo(t.x,t.y,true)}
+   else if(aim>=0){detail.textContent='Try the '+t.aim+'. No rush.'}
+   else walkTo(x,y,false);
+  }else if(t&&Math.hypot(x-t.x,y-t.y)<45)walkTo(t.x,t.y,true);else walkTo(x,y,false);cv.focus({preventScroll:true})});
  const mapButton=button('Clubhouse',()=>openClub());mapButton.id='aq22-club-open';
  function installMap(){const a=$('#map .map-actions');if(a&&!a.contains(mapButton))a.prepend(mapButton)}
  const map22=renderMap;renderMap=function(...args){const v=map22(...args);installMap();return v};installMap();

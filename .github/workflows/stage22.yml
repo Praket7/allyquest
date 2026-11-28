@@ -1,0 +1,52 @@
+name: Stage 22 adventure life qualification
+on:
+  pull_request:
+    paths:
+      - 'stage16/Source/**'
+      - '.github/workflows/stage22.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'stage16/Source/**'
+      - '.github/workflows/stage22.yml'
+  workflow_dispatch:
+concurrency:
+  group: allyquest-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  adventure-life:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: stage16/Source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact offline game
+        run: |
+          python build-stage19.py
+          node stage20-campaign-regressions.cjs
+          node stage21-tests.cjs
+          sha256sum ../Ally_Quest_300.html
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0 pillow==11.2.1
+          python -m playwright install --with-deps chromium
+      - name: Verify guidance, real workshop input and earned persistence
+        run: python stage22-life-qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage22-life-evidence
+          path: |
+            stage16/Source/qa-stage22-life/
+            stage16/Ally_Quest_300.html
+          retention-days: 14
