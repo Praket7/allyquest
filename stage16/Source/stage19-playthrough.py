@@ -13,7 +13,7 @@ INIT='''()=>{for(const k of ['localStorage','sessionStorage']){let m=new Map();O
 def run(spec):
  idx,variant=spec;l=PACK['levels'][idx];rid=l['id'];label=f'{idx+1:03}-{rid}-{variant}';errors=[];passed=[]
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);p=b.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(14000)
+  b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);vw,vh=map(int,os.getenv('AQ_PLAYTHROUGH_VIEWPORT','1280x720').split('x'));p=b.new_page(viewport={'width':vw,'height':vh},reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(14000)
   p.evaluate(INIT)
   def shot(suffix):
    
