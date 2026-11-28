@@ -260,13 +260,14 @@ def compile_worlds(pack):
                             room['remaster']={'object':oid,'action':action,'outcome':outcome}
                 room['meta'][0]=venue;room['look'][3]=venue.upper();room['lesson']={'title':title,'theme':venue,'why':problem,'end':end}
                 room['story']=[title,problem,end,'Friendship note','Give the note to '+friend+'.','Invite without pressure.','activity'];room['charm']=title+' charm';room['education']['objective']=rid
-                room['crew']['jobs']=['Check '+new_names['record'].lower(),'Make participation welcoming'];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
+                room['crew']['jobs']=['Check '+new_names['record'].lower(),'Prepare '+venue.lower()];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
+                room['venueDesign']={'chapter':chapter,'episode':ei,'world':wi+1,'accent':color,'incident':problem,'title':title}
                 # Small but collision-aligned layout variation. Move whole supported fixture groups
                 # only if no overlaps and in bounds. Limit changes to safe interior circulation.
                 # A deterministic mirrored jitter on fixtures gives per-venue variation, while
                 # preserving the known architectural model (gym stays a gym, etc.).
                 for si,f in enumerate(room['shelves']):
-                    dx=(((wi*11+gi*7+ei*3+si*2)%5)-2)*4;dz=(((wi*5+gi*3+ei+si*3)%3)-1)*3
+                    dx=(((wi*11+gi*7+ei*3+si*2)%5)-2)*16;dz=(((wi*5+gi*3+ei+si*3)%3)-1)*10
                     old=(f['x'],f['z']); bx1,bx2=f['x']-f['w']/2+dx,f['x']+f['w']/2+dx;bz1,bz2=f['z']-f['d']/2+dz,f['z']+f['d']/2+dz
                     if bx1<25 or bx2>1250 or bz1<8 or bz2>392:continue
                     if any(b.get('ref')!=['shelf',si] and max(bx1,b['x1'])<min(bx2,b['x2'])+4 and max(bz1,b['z1'])<min(bz2,b['z2'])+4 for b in room['solids']):continue
@@ -278,6 +279,8 @@ def compile_worlds(pack):
                     for b in room['solids']:
                         if b.get('ref')==['shelf',si]:b['x1']+=dx;b['x2']+=dx;b['z1']+=dz;b['z2']+=dz
                 theme=copy.deepcopy(base['archetypes'][room['meta'][1]]);theme['theme']['name']=venue.upper();theme['theme']['trim']=color
+                # Material tones vary by chapter without changing the architectural family.
+                theme['theme']['trim']=[color,'#657f79','#927a66','#65778c','#8b747f'][gi]
                 for f in theme['wall']:
                     if f['kind']=='panel':f['title']=venue.upper();f['lines']=['Ask before acting','Everyone can join']
                 room['meta'][1]='theme-'+rid;pack['archetypes'][room['meta'][1]]=theme
