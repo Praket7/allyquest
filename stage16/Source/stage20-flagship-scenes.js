@@ -175,6 +175,27 @@ if(compiledPack.worlds?.length===12){
   }
   rx.restore();
  };
+ // Venue-specific material accents on existing fixtures, never new collision geometry.
+ const materials20=drawFixture;
+ drawFixture=function(f,t){
+  materials20(f,t);
+  const d=room&&compiledPack.rooms[room.task.id]?.venueDesign;
+  if(!d)return;
+  const X=sx(f.x,f.z),Y=sy(f.z),h=fixtureHeight(f);
+  rx.save();
+  // Restrained reflected light along the existing front edge.
+  const width=Math.min(120,f.w*.38);
+  stroke(X-width,Y-h+5,X+width,Y-h+5,'#fff5dc55',1.5);
+  const m=current(),node=room.trace?.graph?.node;
+  const o=m&&roomObject(m.object);
+  if(o?.surface===f&&['remaster-action','flagship-setup'].includes(node)&&!preferences.reducedMotion){
+   const q=performance.now()/420;
+   if(o.type==='sink'){
+    for(let i=0;i<4;i++){const y=Y-h-12+(q*8+i*7)%24;oval(X-9+i*6,y,1.8,3,'#a8dce6a0')}
+   }
+  }
+  rx.restore();
+ };
  const hud20=roomHUD;
  roomHUD=function(){
   hud20();if(!room||!current())return;
