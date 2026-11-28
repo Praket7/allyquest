@@ -90,7 +90,7 @@ for(const d of document.querySelectorAll('dialog')){
  d.addEventListener('close',()=>{if(!aq22Modal()&&room&&!roomBusy){aq22CancelMotion(false);rc.focus({preventScroll:true})}})
 }
 const aq22CSS=document.createElement('style');
-aq22CSS.textContent='.aq22-save-warning{color:#734524!important;background:#fff2ce!important;border:1px solid #c7a46b;padding:8px 10px;border-radius:7px;font:650 13px/1.35 system-ui!important}';
+aq22CSS.textContent='.aq22-save-warning{color:#734524!important;background:#fff2ce!important;border:1px solid #c7a46b;padding:8px 10px;border-radius:7px;font:650 13px/1.35 system-ui!important}@media(max-width:900px){#map.aqj:not(.cin-adventures) .map-top{position:relative!important;inset:auto!important;flex:none!important;padding:7px 9px!important;gap:5px!important;background:#3f3b2f!important;box-shadow:0 2px 6px #211e1955!important;pointer-events:auto!important}#map.aqj:not(.cin-adventures) .map-actions{max-width:none!important;gap:5px!important;width:100%!important;justify-content:flex-start!important}#map.aqj:not(.cin-adventures) .map-actions button{min-height:44px!important;min-width:44px!important}#map.aqj:not(.cin-adventures) #map-cards{height:auto!important;min-height:0!important;flex:1 1 0!important}#map.aqj:not(.cin-adventures) .aq19-scenic-route{inset:0 0 56px!important}#map.aqj:not(.cin-adventures) #cin-destinations{bottom:6px!important;min-height:44px!important}}';
 document.head.append(aq22CSS);
 if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE22_QA={
  input:()=>({room:!!room,keys:roomKeys.size,held:heldKeys.size,pointer:!!roomPointer,moving:!!room?.path?.length,busy:roomBusy,modal:aq22Modal()}),

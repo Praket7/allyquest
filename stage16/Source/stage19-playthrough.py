@@ -92,6 +92,7 @@ def run(spec,shared=None):
       assert p.locator('#aq21-activity').is_visible() and graph()['node']==prior
       assert p.evaluate('ALLY_STAGE22_QA.position()')==pos
       p.keyboard.press('Escape')
+      p.locator('#aq21-activity').wait_for(state='hidden')
       assert not p.locator('#aq21-activity').is_visible()
       assert p.evaluate('ALLY_ROOM_QA.graph().node')==prior
       assert p.evaluate('ALLY_STAGE22_QA.position()')==pos

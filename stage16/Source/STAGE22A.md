@@ -13,3 +13,6 @@ Research translated into engineering requirements:
 Prior Stage 20 failure: nine mobile tests used the in-game settings locator after Play was intentionally changed to open the world map. The corrected test requires the actual map, opens map settings, selects earned Level 1 and independently opens in-game settings.
 
 Acceptance checks: keyboard title entry opens world map; invalid/cancelled room pointer inputs do not progress graph; modal keyboard input never escapes into room movement; cancelled practice reopens; room exit/reentry preserves committed graph and position; stale input cleared on blur; original valid saves retained; cross-browser 12 profiles; complete campaign regressions. Actual physical-device, human usability, clinical/educator and hosting gates remain open.
+
+## Screenshot-driven mobile correction
+The 320×568 native map after Settings had the Welcome Street pin at y≈119 while the fixed toolbar covered y=0–147. Actual pointer clicks were intercepted. Reserve a mobile toolbar and destination-control region outside the pannable map; preserve world artwork and all route pins. The regression checks elementFromPoint at the real pin center, then performs a normal click and verifies the first level. No forced click.

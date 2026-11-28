@@ -53,7 +53,12 @@ with sync_playwright() as pw:
       page.screenshot(path=str(OUT/f"{browser_name}-{profile}-settings.png"))
       page.locator("[data-close]").click()
       assert page.locator("#map").is_visible()
-      page.locator("[data-world19=\"welcome\"]").click()
+      pin=page.locator("[data-world19=\"welcome\"]")
+      pin.scroll_into_view_if_needed()
+      # Confirm actual hit testing: no click-through or forced DOM activation.
+      assert pin.evaluate("(e)=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"),"Welcome Street pin obscured by toolbar"
+      page.screenshot(path=str(OUT/f"{browser_name}-{profile}-map-usable.png"))
+      pin.click()
       assert page.locator(".map-play:enabled").count()==1
       page.locator(".map-play:enabled").first.click()
       page.locator("#settings-button").click()
