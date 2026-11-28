@@ -49,6 +49,19 @@ def run(spec):
      q=p.evaluate('i=>ALLY_ROOM_QA.point(i)',obj);assert q,(obj,graph());p.mouse.click(q['x'],q['y'])
     else:p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{obj}"]').click()
     p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving',timeout=15000);p.wait_for_timeout(90)
+    if p.locator('#aq21-activity').is_visible():
+     prior=graph()['node']
+     assert graph()['edges'][0]['id']==obj,(rid,'unexpected activity target')
+     assert p.locator('#aq21-options [data-aq21-choice]').count()==3
+     shot('physical')
+     p.locator('#aq21-options [data-aq21-choice]:not([data-aq21-correct])').first.click()
+     assert graph()['node']==prior,(rid,'wrong input bypassed game')
+     assert 'not complete' in p.locator('#aq21-feedback').inner_text().lower()
+     for step in range(3):
+      assert p.locator('#aq21-activity').is_visible(),(rid,'activity closed too early',step)
+      p.locator('#aq21-options [data-aq21-correct]').click()
+     assert not p.locator('#aq21-activity').is_visible()
+     assert graph()['node']!=prior,(rid,'activity did not apply required graph edge')
     if p.locator('#aq-label-detective').is_visible():
      c=p.evaluate('ALLY_ROOM_QA.labelCase()');assert c and obj=='label';before=graph()['node'];assert p.locator('[data-answer=candidate]').is_disabled();shot('package');p.locator('[data-side=back]').click();shot('label')
      wrong=next(x for x in ('candidate','conflict','hold') if x!=c['products'][0]['expected']);p.locator('[data-answer='+wrong+']').click();assert graph()['node']==before and not p.evaluate('ALLY_ROOM_QA.labelCase().filed');assert 'Not quite' in p.locator('#aq-label-detective [role=status]').inner_text()
