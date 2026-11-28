@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import os,json,time,traceback,sys,argparse,hashlib
 P=Path(__file__).resolve().parent
 H=Path(os.getenv('AQ_STAGE19_HTML',str(P/'Ally_Quest_Stage19.html' if (P/'Ally_Quest_Stage19.html').exists() else P.parent/'Ally_Quest_300.html')))
-PACK=json.loads(Path(os.getenv('AQ_STAGE19_PACK',str(P/'ally-quest-300.json'))).read_text());Q=Path(os.getenv('AQ_STAGE19_QA',str(P/'qa-stage19')));Q.mkdir(exist_ok=True)
+PACK=json.loads(Path(os.getenv('AQ_STAGE19_PACK',str(P/'ally-quest-300.json'))).read_text());Q=Path(os.getenv('AQ_STAGE19_QA',str(P/'qa-stage19')));Q.mkdir(parents=True,exist_ok=True)
 INIT='''()=>{for(const k of ['localStorage','sessionStorage']){let m=new Map();Object.defineProperty(window,k,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})}window.__ALLY_ENABLE_QA=true;localStorage.setItem('allyquest.five.preferences.v1',JSON.stringify({mute:true,reducedMotion:true}));}'''
 def run(spec):
  idx,variant=spec;l=PACK['levels'][idx];rid=l['id'];label=f'{idx+1:03}-{rid}-{variant}';errors=[];passed=[]
