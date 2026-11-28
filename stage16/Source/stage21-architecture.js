@@ -94,7 +94,19 @@ if (compiledPack.worlds?.length===12) {
   box(385,28,580,302,glow,0);
   rx.restore();
  }
- realisticRoomShell=function(t,kind){oldShell21(t,kind);const d=V();if(d)aq21Architecture(d)};
+ let lastVenue21=null,lastArt21=null;
+ realisticRoomShell=function(t,kind){
+  oldShell21(t,kind);
+  const d=V();if(!d)return;
+  const key=room.task.id;
+  if(lastVenue21!==key||!lastArt21){
+   const image=document.createElement('canvas');image.width=1280;image.height=720;
+   const currentContext=rx;rx=image.getContext('2d');
+   try{aq21Architecture(d)}finally{rx=currentContext}
+   lastVenue21=key;lastArt21=image;
+  }
+  rx.drawImage(lastArt21,0,0);
+ };
  // Scene dressing never paints over the player or essential targets.
  // Finished real objects gain a localized pool of warm light (not a UI badge).
  const oldFixture21=drawFixture;
@@ -104,7 +116,9 @@ if (compiledPack.worlds?.length===12) {
   const X=sx(f.x,f.z),Y=sy(f.z)-fixtureHeight(f);
   rx.save();
   line(X-f.w*.26,Y-3,X+f.w*.26,Y-3,'#fff9d870',2);
-  if(r.trace?.graph&&['flagship-review','remaster-review','done'].includes(r.trace.graph.node)){
+  const completed=compiledPack.rooms[r.task.id]?.flagship||compiledPack.rooms[r.task.id]?.remaster;
+  const object=completed&&roomObject(completed.object);
+  if(object?.surface===f&&r.trace?.graph&&['flagship-review','remaster-review','done'].includes(r.trace.graph.node)){
    const gain=rx.createRadialGradient(X,Y-14,4,X,Y-14,74);
    gain.addColorStop(0,'#ffe7a442');gain.addColorStop(1,'#ffe7a400');
    box(X-82,Y-83,164,86,gain,0);
