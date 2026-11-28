@@ -59,9 +59,9 @@ if(compiledPack.worlds?.length===12){
   const o=r.objects.find(o=>o.id==='label');o.label='Inspect ingredient evidence';for(const n of Object.values(r.graph.nodes)){for(const e of n.edges)if(e.id==='label'){e.label='Review current ingredient evidence';e.lesson='Evidence filed. Keep uncertain items out of use and ask the adult to review the candidates.';}if(n.edges.some(e=>e.id==='label')&&n.edges.length===1)n.prompt='Inspect the ingredient evidence.';}
  }
  const oldWin19=winLevel;winLevel=function(){const was=world.state.winning;oldWin19();if(was||!world.state.winning)return;const w=worldAt19(loadedLevel),panel=$('#overlay .panel');if(!panel)return;const kicker=panel.querySelector('.panel-kicker');if(kicker)kicker.textContent='WORLD '+(Math.floor(loadedLevel/25)+1)+' · '+w.name.toUpperCase();const h=panel.querySelector('h2');if(h&&loadedLevel%25===24)h.textContent=loadedLevel===LEVELS.length-1?'Ally Quest complete!':w.name+' complete!';const endCrew=panel.querySelector('.end-crew');if(endCrew&&w.character){const im=document.createElement('img');im.src=ASSET_URLS[w.character+'_00'];im.alt=w.friend;endCrew.append(im)}const next=panel.querySelector('[data-end-next]');if(next&&loadedLevel%25===24&&loadedLevel<LEVELS.length-1){next.textContent='Next world ▶';next.onclick=()=>{closeOverlay();chosenWorld19=Math.floor((loadedLevel+1)/25);chosenChapter19=0;selectMap();};}};
- // Resume from the most recently unlocked adventure instead of restarting World 1.
+ // Play/Continue always opens the world overview; the player chooses an adventure.
  // Use capture to bypass the legacy Play handler only in the 300-level build.
- $('#home-play').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();startLevel(Math.max(0,Math.min(LEVELS.length-1,progress.unlocked-1)));},true);
+ $('#home-play').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();chosenWorld19=null;chosenChapter19=0;initAudio();selectMap();},true);
  $('#home-map').addEventListener('click',()=>{chosenWorld19=null;},true);
  // Render the new atlas as a parallax strip at native-like scale, rather than
  // enlarging one square panel to fill the entire screen. Mirrored seams keep the

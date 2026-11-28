@@ -63,7 +63,10 @@ with sync_playwright() as pw:
       page.reload(wait_until="load",timeout=60000)
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26,"earned save migration failed"
       page.locator("#home-play").click(timeout=10000)
-      assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Continue did not respect earned Maplewood progression"
+      assert page.locator('#map').is_visible(), 'Continue bypassed the world map'
+      page.locator('[data-world19="maplewood"]').click()
+      page.locator('.map-play:enabled').first.click()
+      assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Earned Maplewood progression not available"
       page.screenshot(path=str(OUT/f"{browser_name}-desktop-restore.png"))
       page.locator("#settings-button").click()
       expect(page.locator("[data-aq20-export]")).to_be_visible()

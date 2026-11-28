@@ -11,11 +11,15 @@ with tempfile.TemporaryDirectory() as d:
  subprocess.run([sys.executable,str(P/'stage19-campaign.py'),str(P/'welcome-street-25.json'),str(P/'ally-quest-300.json')],check=True)
  subprocess.run(['node',str(P/'stage19-tests.cjs')],check=True)
  s=base.read_text();pack=json.loads((P/'ally-quest-300.json').read_text())
+ # Block legacy UI from first paint until the final UI and title artwork are ready.
+ s=s.replace('<html lang="en">','<html lang="en" class="aq-booting">',1)
+ s=s.replace('<head>','<head><style>html.aq-booting #game{visibility:hidden!important}html.aq-booting:after{content:"Loading Ally Quest…";position:fixed;inset:0;display:grid;place-items:center;color:#fff4d4;font:700 24px system-ui;z-index:99999;background:#253e46}</style>',1)
  a=s.index('const compiledPack=');b=s.index(';\nconst checkedPack=',a);s=s[:a]+'const compiledPack='+json.dumps(pack,ensure_ascii=True,separators=(',',':'))+s[b:]
  def patch(old,new):
   global s
   assert s.count(old)==1,(old[:120],s.count(old));s=s.replace(old,new,1)
  patch("if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeCase()}else e.stopPropagation()","if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();const z=dlg.querySelector('.aq19-product-art[data-zoom=true] .aq-photo-zoom');if(z){z.click();return}closeCase()}else e.stopPropagation()")
+ patch("let progress=loadJSON(storeKey,{unlocked:1,completed:{},selected:null,totalStars:0});let preferences=", "let progress=loadJSON(storeKey,{unlocked:1,completed:{},selected:null,totalStars:0});if(!progress.completed||typeof progress.completed!=='object'||Array.isArray(progress.completed))progress.completed={};let preferences=")
  # Store the generated art in one compressed source asset or ordered binary parts.
  art=P/'stage19-art.js'
  if art.exists():asset=art.read_bytes()
@@ -29,7 +33,7 @@ with tempfile.TemporaryDirectory() as d:
  journey_encoded=''.join(x.read_text().strip() for x in sorted((P/'stage19-journey-art.parts').glob('*.b64')))
  journey_art=base64.b64decode(journey_encoded,validate=True)
  assert hashlib.sha1(('blob '+str(len(journey_art))+'\0').encode()+journey_art).hexdigest()=='20f73166e0be29ae9c59447f167d31a19ac4066d','Journey art checksum mismatch'
- patch('setup();\n})();',(P/'stage19-runtime.js').read_text()+'\n'+(P/'stage19-premium-ui.js').read_text()+'\nconst AQ_JOURNEY_ART="data:image/webp;base64,'+journey_encoded+'";\n'+(P/'stage19-journey.js').read_text()+'\n'+(P/'stage19-journey-upgrade.js').read_text()+'\n'+(P/'stage19-cinematic-art.js').read_text()+'\n'+(P/'stage19-cinematic.js').read_text()+'\n'+(P/'stage19-reference-art.js').read_text()+'\n'+(P/'stage19-reference-ui.js').read_text()+'\n'+(P/'stage19-live-reference.js').read_text()+'\n'+(P/'stage19-scenic-assets.js').read_text()+'\n'+(P/'stage19-scene-finish.js').read_text()+'\n'+(P/'stage19-retail-packshots.js').read_text()+'\n'+(P/'stage19-inspection-studio.js').read_text()+'\n'+(P/'stage19-inspection-refine.js').read_text()+'\n'+(P/'stage20-save-tools.js').read_text()+'\n'+(P/'stage20-flagship-scenes.js').read_text()+'\n'+(P/'stage20-venue-richness.js').read_text()+'\n'+(P/'stage21-architecture.js').read_text()+'\n'+(P/'stage21-actors.js').read_text()+'\n'+(P/'stage21-physical-play.js').read_text()+'\nsetup();\n})();')
+ patch('setup();\n})();',(P/'stage19-runtime.js').read_text()+'\n'+(P/'stage19-premium-ui.js').read_text()+'\nconst AQ_JOURNEY_ART="data:image/webp;base64,'+journey_encoded+'";\n'+(P/'stage19-journey.js').read_text()+'\n'+(P/'stage19-journey-upgrade.js').read_text()+'\n'+(P/'stage19-cinematic-art.js').read_text()+'\n'+(P/'stage19-cinematic.js').read_text()+'\n'+(P/'stage19-reference-art.js').read_text()+'\n'+(P/'stage19-reference-ui.js').read_text()+'\n'+(P/'stage19-live-reference.js').read_text()+'\n'+(P/'stage19-scenic-assets.js').read_text()+'\n'+(P/'stage19-scene-finish.js').read_text()+'\n'+(P/'stage19-retail-packshots.js').read_text()+'\n'+(P/'stage19-inspection-studio.js').read_text()+'\n'+(P/'stage19-inspection-refine.js').read_text()+'\n'+(P/'stage20-save-tools.js').read_text()+'\n'+(P/'stage20-flagship-scenes.js').read_text()+'\n'+(P/'stage20-venue-richness.js').read_text()+'\n'+(P/'stage21-architecture.js').read_text()+'\n'+(P/'stage21-actors.js').read_text()+'\n'+(P/'stage21-physical-play.js').read_text()+'\n'+(P/'stage21-usability.js').read_text()+'\nsetup();\nfinishBoot21();\n})();')
  patch('progress.unlocked=Math.max(progress.unlocked,i+1);startLevel(i,true)','progress.unlocked=Math.max(progress.unlocked,i+1);startLevel(i,true,true)')
  patch("world.id!=='emergency-rehearsal'&&timeElapsed<=190","!compiledPack.rooms[world.id]?.education?.emergency&&timeElapsed<=190")
  patch("world.id==='emergency-rehearsal'?' · Practice only — no time score'","compiledPack.rooms[world.id]?.education?.emergency?' · Practice only — no time score'")
