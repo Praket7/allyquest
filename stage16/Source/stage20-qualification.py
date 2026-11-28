@@ -58,6 +58,7 @@ with sync_playwright() as pw:
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==1,"forged unlock counter bypassed earned progression"
       # Legitimately completed prior-world records migrate and survive reload.
       valid={"unlocked":25,"selected":"ari","totalStars":125,"completed":{level["id"]:{"complete":True,"stars":5} for level in pack["levels"][:25]}}
+      valid["completed"][pack["levels"][0]["id"]].update({"bestTime":123.4,"plays":2,"badges":["Star Collector"]})
       page.evaluate("""v=>localStorage.setItem('allyquest.welcome.five.v1',JSON.stringify(v))""",valid)
       page.reload(wait_until="load",timeout=60000)
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26,"earned save migration failed"
@@ -73,6 +74,7 @@ with sync_playwright() as pw:
       backup=json.loads(Path(saved.value.path()).read_text())
       assert backup["app"]=="AllyQuest" and backup["version"]==1
       assert len(backup["progress"]["completed"])==25,"backup lost completed adventures"
+      assert backup["progress"]["completed"][pack["levels"][0]["id"]]["bestTime"]==123.4
       # Reject malformed files without changing progress.
       page.locator("[data-aq20-file]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
       expect(page.locator(".aq20-save-status")).to_contain_text("not an Ally Quest")
@@ -83,6 +85,8 @@ with sync_playwright() as pw:
       page.locator("#home-play").wait_for(state="visible",timeout=20000)
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).selected""")=="ari"
+      record=page.evaluate("""id=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).completed[id]""",pack["levels"][0]["id"])
+      assert record["bestTime"]==123.4 and record["plays"]==2 and record["badges"]==["Star Collector"],"recovery lost earned statistics"
      assert not errors,errors
      assert not requests,requests
      check["status"]="pass"
