@@ -33,32 +33,36 @@ if (compiledPack.worlds?.length===12) {
   line(0,311,1280,311,trim+'aa',3);
   // Three architectural families per world, varied by episode and chapter.
   // Behind the walkway and furniture, not invisible extra physics obstacles.
-  if([2,6,7,10].includes(world)){
-   for(let i=0;i<3;i++){let X=482+i*108+(ep%3)*4;
-    box(X-32,83,66,117,'#f1e4d5b0',5);box(X-26,88,54,106,light+'af',3);
-    line(X-18,106,X+19,106,'#fff9ea',3);
-    line(X-18,119,X+15,119,'#fef8e4a5',2);
-    box(X-26,181,54,8,wood,2);
+  // Stage21 visual QA found that tall central decorations occluded the original
+  // chalkboard, studio mural and gym hoop. Keep bespoke trim at the sides and
+  // ceiling, never across central gameplay landmarks.
+  const sideDetails=(m)=>{
+   for(const X of [430,858]){
+    const grad=rx.createLinearGradient(X-10,0,X+10,0);
+    grad.addColorStop(0,'#263a4130');grad.addColorStop(.48,light+'67');grad.addColorStop(1,'#fff3d936');
+    box(X-5,43,10,183,grad,2);
+    box(X-11,47,21,5,wood,2);box(X-9,220,18,6,trim+'84',2);
    }
-  }else if([3,4,8].includes(world)){
-   for(let i=0;i<4;i++){let X=476+i*85;
-    box(X,74,57,150,'#39525a52',2);box(X+6,80,45,132,light+'9a',2);
-    for(let j=0;j<5;j++)line(X+9,101+j*23,X+48,101+j*23,'#fff4db7d',2);
-    oval(X+26,207,11,3,wood);
+   if(m==='shelf'){
+    for(const X of [448,834]){
+     box(X-8,66,16,75,wood+'66',3);
+     for(let j=0;j<3;j++)line(X-6,83+j*20,X+6,83+j*20,'#fff6d477',1.5);
+    }
+   }else if(m==='archive'){
+    for(const X of [450,830]){
+     box(X-9,67,18,102,trim+'43',2);line(X-6,71,X-6,163,'#fff3da88',1.5);
+    }
+   }else if(m==='lattice'){
+    for(const X of [449,832])for(let j=0;j<3;j++){
+     oval(X+(j%2?5:-5),78+j*41,9,5,'#81aa8d9a');
+     line(X,78+j*41,X,93+j*41,'#7d9c7c96',1);
+    }
    }
-  }else if([5,11,12].includes(world)){
-   for(let i=0;i<5;i++){let X=464+i*84;
-    line(X,56,X,218,trim+'9c',3);
-    box(X-10,65,20,13,wood,2);
-    line(X+2,79,X+18,111,'#f4e9ca7a',1.5);
-   }
-   line(455,91,842,91,'#fff5d89a',2);
-  }else if(world===9){
-   for(let i=0;i<7;i++){let X=482+i*52;
-    line(X,50,X,211,'#8fae93a0',3);
-    for(let j=0;j<5;j++)oval(X+((i+j)%2?13:-11),76+j*26,10,5,'#95b69a9a');
-   }
-  }
+  };
+  if([2,6,7,10].includes(world))sideDetails('shelf');
+  else if([3,4,8].includes(world))sideDetails('archive');
+  else if(world===9)sideDetails('lattice');
+  else sideDetails('plain');
   // Floor inlays identify the venue through the 2.5D perspective. They do not
   // disguise hazards, clickable surfaces or the collision footprint.
   const strips=world===5?3:world===8?5:world===11?7:4;
