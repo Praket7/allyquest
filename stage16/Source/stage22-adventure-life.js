@@ -54,12 +54,12 @@
  '#aq22-wayfinder svg{width:34px;height:34px;overflow:visible}#aq22-wayfinder span{font:800 12px/1.2 system-ui;background:#244c4bdf;border:1px solid #fff0c79c;padding:4px 8px;border-radius:6px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}',
  '#aq22-help-hint{font:600 12px/1.2 system-ui;color:#325c53;padding:2px 0}#aq22-bonus{font:700 13px system-ui;min-height:44px}',
  '#aq22-club-open{background:#f5e6bf!important;color:#315c56!important;font:800 13px system-ui!important;border:1px solid #e8d3a0!important;border-radius:20px!important;padding:7px 12px!important;min-height:36px!important;white-space:nowrap}',
- '#aq22-club{border:2px solid #dec89e;border-radius:16px;background:#f5edd7;color:#294f50;width:min(96vw,1050px);max-width:96vw;max-height:96dvh;padding:0;overflow:auto;box-shadow:0 25px 90px #172e3688;font:600 15px/1.3 system-ui;box-sizing:border-box}',
+ '#aq22-club{border:2px solid #dec89e;border-radius:16px;background:#f5edd7;color:#294f50;width:min(96vw,1050px,max(350px,calc((96dvh - 255px) * 1.8)));max-width:96vw;max-height:96dvh;padding:0;overflow:auto;box-shadow:0 25px 90px #172e3688;font:600 15px/1.3 system-ui;box-sizing:border-box}',
  '#aq22-club::backdrop{background:#183737a0;backdrop-filter:blur(2px)}#aq22-club *{box-sizing:border-box}#aq22-club header{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;background:#eee2c3;gap:8px}#aq22-club header h2{font:800 23px/1.15 Georgia,serif;margin:0;color:#2b514f}#aq22-club header small{font-size:11px;color:#526d5e}',
  '#aq22-club button{border:1px solid #9db0a0;background:#fff9e8;border-radius:9px;color:#315953;min-height:44px;padding:7px 12px;font:750 14px/1.2 system-ui;cursor:pointer}#aq22-club button:focus-visible{outline:3px solid #327c72;outline-offset:2px}#aq22-club button:disabled{opacity:.55;cursor:default}',
- '#aq22-club canvas{display:block;width:min(100%, max(220px, calc((96dvh - 210px) * 1.8)));aspect-ratio:900/500;height:auto;margin:0 auto;background:#e1ddbf;touch-action:none;outline-offset:-4px}#aq22-club .club-control{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#efe5cd;border-top:1px solid #cbbb9a}#aq22-club .club-primary{background:#3d7766;color:#fff6da;min-width:130px}#aq22-club .club-objective{background:#fbf4df;padding:8px 12px;text-align:center;font:750 16px/1.25 system-ui;margin:0}#aq22-club .club-detail{font:600 12px/1.3 system-ui;text-align:center;margin:0;padding:4px 12px 8px;color:#507063}#aq22-club .club-select{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:6px 10px}#aq22-club .club-select button{font-size:12px;min-height:36px}#aq22-club .club-select [aria-pressed=true]{background:#d7e8cd;border-color:#66917c}',
+ '#aq22-club canvas{display:block;width:100%;aspect-ratio:900/500;height:auto;margin:0 auto;background:#e1ddbf;touch-action:none;outline-offset:-4px}#aq22-club .club-control{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;background:#efe5cd;border-top:1px solid #cbbb9a}#aq22-club .club-primary{background:#3d7766;color:#fff6da;min-width:130px}#aq22-club .club-objective{background:#fbf4df;padding:8px 12px;text-align:center;font:750 16px/1.25 system-ui;margin:0}#aq22-club .club-detail{font:600 12px/1.3 system-ui;text-align:center;margin:0;padding:4px 12px 8px;color:#507063}#aq22-club .club-select{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;padding:6px 10px}#aq22-club .club-select button{font-size:12px;min-height:36px}#aq22-club .club-select [aria-pressed=true]{background:#d7e8cd;border-color:#66917c}',
  '@media(max-width:600px){#aq22-club{width:calc(100vw - 10px);max-width:calc(100vw - 10px);border-radius:10px}#aq22-club header{padding:7px 9px}#aq22-club header h2{font-size:20px}#aq22-club .club-objective{font-size:14px;padding:7px}#aq22-club .club-control{padding:6px 5px;gap:4px}#aq22-club button{font-size:12px;padding:6px 9px}#aq22-club .club-detail{font-size:11px}#aq22-wayfinder span{font-size:10px;max-width:115px}#aq22-wayfinder svg{width:27px;height:27px}#aq22-club-open{font-size:11px!important;padding:5px 8px!important}}',
- '@media(max-height:480px) and (orientation:landscape){#aq22-club{width:min(94vw,850px)}#aq22-club canvas{width:min(100%, max(205px,calc((96dvh - 180px) * 1.8)));height:auto;margin:auto;max-width:100%}#aq22-club header{padding:4px 10px}#aq22-club header h2{font-size:17px}#aq22-club .club-objective{font-size:13px;padding:4px}#aq22-club .club-control{padding:4px}#aq22-club .club-detail{display:none}}'
+ '@media(max-height:480px) and (orientation:landscape){#aq22-club[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,32%);grid-template-rows:auto auto auto auto 1fr;width:min(96vw,900px);max-height:96dvh;align-items:start}#aq22-club header{grid-column:1/-1;padding:4px 10px}#aq22-club header h2{font-size:17px}#aq22-club canvas{grid-column:1;grid-row:2/6;width:100%;height:auto;max-width:100%;align-self:center}#aq22-club .club-objective{grid-column:2;font-size:13px;padding:7px}#aq22-club .club-control{grid-column:2;padding:4px;gap:4px}#aq22-club .club-control button{font-size:12px;padding:5px 8px;min-height:38px}#aq22-club .club-detail{grid-column:2;font-size:11px;padding:4px}#aq22-club .club-select{grid-column:2;padding:3px;gap:3px}#aq22-club .club-select button{font-size:11px;min-height:34px;padding:4px 6px}}'
  ].join('\n');document.head.append(css);
  const marker=document.createElement('div');marker.id='aq22-wayfinder';marker.hidden=true;marker.setAttribute('aria-hidden','true');
  marker.innerHTML='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="#315f55" stroke="#ffe4a0" stroke-width="2.5"/><path d="M18 7 L27 19 L21.4 19 L21.4 28 L14.6 28 L14.6 19 L9 19 Z" fill="#fff0b9"/></svg><span></span>';
@@ -72,9 +72,10 @@
    const r=room,g=graphFor(r),n=g?.nodes[r.trace?.graph?.node];let id;
    if(n?.complete||!g&&r.step>=r.plan.steps.length)id='exit';
    else if(r.carry)id=r.graphCarry?.to||r.plan.steps[r.step]?.to;
+   else if(isEmergency())id=n?.edges?.find(e=>e.id==='adult')?.id;
    else if(n?.edges?.length===1)id=n.edges[0].id;
    else if(!g)id=r.plan.steps[r.step]?.id;
-   else if(isEmergency())id=n?.edges?.find(e=>e.id==='adult')?.id;
+   else id=n?.edges?.find(e=>e.kind==='consult'&&e.id==='adult')?.id;
    if(!id)return null;
    if(!isEmergency()&&(preferences.directions===false||festival.guided===false))return null;
    const hit=roomHit.find(h=>h.o.id===id);
@@ -83,7 +84,7 @@
    const rect=rc.getBoundingClientRect(),vs=roomLayout.vs||roomLayout.s;
    let x=hit?.x??sx(obj.wx,obj.wz),y=hit?hit.y-hit.h-16:sy(obj.wz)-50;
    if(id==='exit'){x=sx(90,0);y=FLOOR-257}
-   const name=id==='exit'?'Exit door':hit?.o.label||obj.label||'Next object';
+   const name=id==='exit'?'Exit door':hit?.o.label||obj?.label||'Next object';
    return {key:'r:'+r.task.id+':'+(r.trace?.graph?.node||r.step)+':'+id+':'+(r.carry||''),id,name,x:rect.left+(x-roomLayout.cam)*roomLayout.s,y:rect.top+y*vs,rect,near:id==='exit'?aq21KeyboardExit():nearSpatial(obj||hit.o),room:true};
   }
   if(gameMode==='playing'&&world&&player&&!training&&!paused&&!dialog&&preferences.directions!==false){
@@ -98,7 +99,7 @@
  function guide(now){
   if(now-lastGuidePaint<100)return;lastGuidePaint=now;
   const t=blocked()?null:guideTarget();
-  if(!t){marker.hidden=true;hint.hidden=true;guidance.target=null;return}
+  if(!t){marker.hidden=true;guidance.target=null;const r=room,n=r&&graphFor(r)?.nodes[r.trace?.graph?.node];if(!blocked()&&r&&n?.edges?.length>1&&festival.guided!==false&&preferences.directions!==false){const key='choice:'+r.task.id+':'+r.trace.graph.node;if(guidance.key!==key){guidance.key=key;guidance.since=now}hint.hidden=now-guidance.since<8000;if(!hint.hidden)hint.textContent='Start with a highlighted object, or ask the adult for help.'}else hint.hidden=true;return}
   if(t.key!==guidance.key){guidance.key=t.key;guidance.since=now;guidance.last=now}
   guidance.target=t.id;
   const b=t.rect,left=Math.max(38,b.left+35),right=Math.min(innerWidth-38,b.right-35);

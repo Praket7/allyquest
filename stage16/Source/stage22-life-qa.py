@@ -22,6 +22,7 @@ with sync_playwright() as pw:
  p.locator('#home-play').click();p.locator('#aq22-club-open').click()
  p.wait_for_function('()=>!!ALLY_STAGE22_LIFE_QA.club()')
  assert p.locator('#aq22-club [data-activity]:enabled').count()==1
+ assert p.locator('#aq22-club').evaluate('(e)=>e.scrollHeight<=e.clientHeight+3')
  assert p.evaluate('ALLY_STAGE22_LIFE_QA.earned().length')==0
  p.screenshot(path=str(Q/'01-fresh-clubhouse.png'))
  def target():return p.evaluate('ALLY_STAGE22_LIFE_QA.club().target')
@@ -87,7 +88,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(200);p.keyboard.press('KeyE')
  p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()')
  p.wait_for_function('()=>ALLY_STAGE22_LIFE_QA.target()!==null')
- g=p.evaluate('ALLY_ROOM_QA.graph()');assert p.evaluate('ALLY_STAGE22_LIFE_QA.target()')==g['edges'][0]['id']
+ g=p.evaluate('ALLY_ROOM_QA.graph()');assert p.evaluate('ALLY_STAGE22_LIFE_QA.target()')=='adult';assert any(e['id']=='adult' and e['kind']=='consult' for e in g['edges'])
  assert p.locator('#aq22-bonus').is_hidden()
  p.wait_for_timeout(8200)
  assert p.locator('#aq22-help-hint').is_visible()
