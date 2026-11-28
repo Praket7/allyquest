@@ -109,6 +109,20 @@ if (compiledPack.worlds?.length===12) {
    if([5,9,11].includes(d.world))return ['organize','visit a friend','rest','check supplies'][beat];
    return ['visit a friend','check supplies','organize','rest'][beat];
  };
+ // The results overlay already contains the authored adventure lesson.
+ // Remove the redundant legacy sentence and its duplicate next-level teaser:
+ // the prominent Next Adventure control already communicates progression.
+ const previousComplete20=winLevel;
+ winLevel=function(...args){
+   previousComplete20(...args);
+   if(loadedLevel<25||!world?.state?.winning)return;
+   const panel=$('#overlay .panel'),story=panel?.querySelector('.aq-story-end');
+   if(!story)return;
+   const legacy=[...panel.querySelectorAll('p')].find(p=>p.textContent?.startsWith('You helped the Ally Crew!'));
+   if(legacy)legacy.remove();
+   const next=story.textContent.indexOf(' Next: ');
+   if(next>=0)story.textContent=story.textContent.slice(0,next);
+ };
  if(window.__ALLY_ENABLE_QA===true){
    window.ALLY_STAGE20_VENUE_QA={active:()=>!!getVenue(),id:()=>room?.task.id||null,world:()=>getVenue()?.world||null};
  }
