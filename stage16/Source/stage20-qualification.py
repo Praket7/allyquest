@@ -6,7 +6,7 @@ Run against the exact locally built Stage 19 standalone. Does not use QA shortcu
 from __future__ import annotations
 import hashlib, json, os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 P=Path(__file__).resolve().parent
 HTML=Path(os.getenv("AQ_STAGE19_HTML",str(P.parent/"Ally_Quest_300.html"))).resolve()
@@ -65,10 +65,10 @@ with sync_playwright() as pw:
       assert len(backup["progress"]["completed"])==25,"backup lost completed adventures"
       # Reject malformed files without changing progress.
       page.locator("[data-aq20-file]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
-      assert "not an Ally Quest" in page.locator(".aq20-save-status").inner_text()
+      expect(page.locator(".aq20-save-status")).to_contain_text("not an Ally Quest")
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
       page.locator("[data-aq20-file]").set_input_files({"name":"restore.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
-      assert "25 completed adventures" in page.locator(".aq20-save-status").inner_text()
+      expect(page.locator(".aq20-save-status")).to_contain_text("25 completed adventures")
       page.get_by_role("button",name="Confirm restore").click()
       page.locator("#home-play").wait_for(state="visible",timeout=20000)
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
