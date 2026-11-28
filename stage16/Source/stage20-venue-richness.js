@@ -94,6 +94,21 @@ if (compiledPack.worlds?.length===12) {
    }
    rx.restore();
  };
+ // Autonomous companions have venue-dependent work rhythms, rather than one
+ // universally randomized loop. The original AI still owns path planning,
+ // yielding, dwell and actual actor positions.
+ const priorCrewIntent=crewIntent;
+ crewIntent=function(r,p,helper){
+   const original=priorCrewIntent(r,p,helper);
+   const d=r&&compiledPack.rooms[r.task.id]?.venueDesign;
+   if(!d||helper||r.crew?.phase!=='routine'||r.education?.emergency)return original;
+   const clock=Math.floor((r.crew.clock||0)/7);
+   const beat=(clock+d.episode+d.world)%4;
+   if([3,4,6].includes(d.world))return ['check supplies','organize','visit a friend','rest'][beat];
+   if([2,7,10].includes(d.world))return ['visit a friend','organize','check supplies','rest'][beat];
+   if([5,9,11].includes(d.world))return ['organize','visit a friend','rest','check supplies'][beat];
+   return ['visit a friend','check supplies','organize','rest'][beat];
+ };
  if(window.__ALLY_ENABLE_QA===true){
    window.ALLY_STAGE20_VENUE_QA={active:()=>!!getVenue(),id:()=>room?.task.id||null,world:()=>getVenue()?.world||null};
  }
