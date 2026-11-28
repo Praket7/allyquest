@@ -93,7 +93,8 @@ if(compiledPack.worlds?.length===12){
     'w07-01':'PAPER ART FOR ALL','w10-01':'LISTEN + REPORT','w12-01':'PLAN + REVIEW'};
    box(-52,-120,104,80,'#fff9ec',3);
    box(-46,-113,92,23,'#4f7a74',2);
-   words(captions[r.task.id]||'TEAM PLAN',0,-98,86,10,'#fff8e4');
+   const name=compiledPack.rooms[r.task.id]?.venueDesign?.title||'Team plan';
+   words(captions[r.task.id]||name.toUpperCase().slice(0,23),0,-98,86,10,'#fff8e4');
    for(let i=0;i<3;i++){
     oval(-35,-78+i*17,5,5,['#6a987b','#8da6ab','#c2a677'][i]);
     stroke(-25,-78+i*17,37,-78+i*17,'#8aa09a',2);
@@ -199,7 +200,7 @@ if(compiledPack.worlds?.length===12){
  const hud20=roomHUD;
  roomHUD=function(){
   hud20();if(!room||!current())return;
-  if(room.trace?.graph?.node==='flagship-setup'){
+  if(['flagship-setup','remaster-action'].includes(room.trace?.graph?.node)){
    const goal=$('#aq-room-goal');goal.dataset.aq20Flagship='true';goal.setAttribute('aria-label',goal.textContent);
   }else $('#aq-room-goal')?.removeAttribute('data-aq20-flagship');
  };
