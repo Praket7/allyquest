@@ -59,7 +59,16 @@ def run(spec):
      assert 'not complete' in p.locator('#aq21-feedback').inner_text().lower()
      for step in range(3):
       assert p.locator('#aq21-activity').is_visible(),(rid,'activity closed too early',step)
-      p.locator('#aq21-options [data-aq21-correct]').click()
+      if variant=='pointer':
+       mode=p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().mode')
+       area=p.locator('#aq21-canvas').bounding_box()
+       if mode=='paint' and step==1:
+        x=area['x']+area['width']*.38;y=area['y']+area['height']*.57
+        p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+area['width']*.28,y-30,steps=8);p.mouse.up()
+       else:
+        x=area['x']+area['width']*(step+.5)/3
+        p.mouse.click(x,area['y']+area['height']*.55)
+      else:p.locator('#aq21-options [data-aq21-correct]').click()
      assert not p.locator('#aq21-activity').is_visible()
      assert graph()['node']!=prior,(rid,'activity did not apply required graph edge')
     if p.locator('#aq-label-detective').is_visible():
