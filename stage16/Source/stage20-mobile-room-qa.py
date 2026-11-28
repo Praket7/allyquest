@@ -50,6 +50,12 @@ with sync_playwright() as pw:
     assert page.evaluate('ALLY_STAGE20_VENUE_QA.active()'),'No venue environment loaded'
     assert page.evaluate('ALLY_ROOM_QA.spatial().valid'),'Character inside wall geometry'
     assert page.evaluate('ALLY_ROOM_QA.architecture().fixtureCount')>0,'Missing physical fixtures'
+    crew=page.evaluate('ALLY_ROOM_QA.crew()')
+    actors=crew['actors']
+    assert len(actors)>=2,('Expected independent peer and helper',crew)
+    assert actors[1]['who'] in ('ethan','maya','leo','ari'),('Unintroduced future-world helper appeared',actors)
+    assert len({a['who'] for a in actors})==len(actors),('Duplicate named companions',actors)
+    assert all(a['valid'] for a in actors),('Companion inside furniture collision',actors)
     dims=page.evaluate("""()=>{
       const canvas=document.querySelector('#aq-room-canvas').getBoundingClientRect();
       const goalEl=document.querySelector('.aq-room-goal'),textEl=document.querySelector('#aq-room-goal');
