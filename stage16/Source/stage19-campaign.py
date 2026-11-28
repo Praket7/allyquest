@@ -222,7 +222,7 @@ def compile_worlds(pack):
                         kind,oid=edge['kind'],edge['id']; label=new_names[oid]
                         prompts.append(('Ask '+adult if kind=='consult' else 'Carry '+label.lower()+' to '+new_names[edge['to']].lower() if kind=='move' else 'Practice '+label.lower() if kind=='gesture' else 'Inspect '+label.lower()))
                     n['prompt']=' or '.join(prompts)+'.'
-                if ei==0 and not emergency:
+                if gi==0 and ei==0 and not emergency:
                     object_id,action,count,setup,visible=FLAGSHIP_BEATS[wi+1]
                     assert object_id in new_names
                     review=room['graph']['nodes']['review']
