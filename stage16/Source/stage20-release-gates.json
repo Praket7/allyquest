@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "releaseStatus": "blocked-pending-human-qualification",
+  "automation": {
+    "offlineCrossBrowser": "automated-in-ci",
+    "saveMigration": "covered-by-stage19-native-qa",
+    "allWorldRoutes": "covered-by-stage19-playthrough-ci",
+    "visualScreenshots": "automated-headless-only"
+  },
+  "manualGates": [
+    {
+      "id": "clinical",
+      "owner": "Qualified school-health/allergy professional",
+      "status": "pending",
+      "requirement": "Review all child-facing allergy and emergency wording plus evidence/hold/adult handoff decisions."
+    },
+    {
+      "id": "education",
+      "owner": "Educator and learning researcher",
+      "status": "pending",
+      "requirement": "Review age appropriateness, learning objectives, misconception risk and transfer; run consented human testing only after safety review."
+    },
+    {
+      "id": "ios",
+      "owner": "Device QA",
+      "status": "pending",
+      "requirement": "Test physical iPhone/iPad Safari, landscape and portrait, touch, native keyboard, reload and offline persistence."
+    },
+    {
+      "id": "android",
+      "owner": "Device QA",
+      "status": "pending",
+      "requirement": "Test physical Android Chrome, touch, device rotation, reload and offline persistence."
+    },
+    {
+      "id": "chromebook",
+      "owner": "Device QA",
+      "status": "pending",
+      "requirement": "Test school-managed Chromebook, pointer/keyboard, offline permissions, storage, graphics and performance."
+    },
+    {
+      "id": "desktop",
+      "owner": "Device QA",
+      "status": "pending",
+      "requirement": "Test actual desktop Windows/macOS/Linux browsers and assistive technology."
+    },
+    {
+      "id": "rights",
+      "owner": "Asset/license reviewer",
+      "status": "pending",
+      "requirement": "Clear product photos, sprites, fonts, sounds, recipe imagery, attribution and distribution rights. Retail listings alone are not licenses."
+    },
+    {
+      "id": "privacy",
+      "owner": "Privacy/legal reviewer",
+      "status": "pending",
+      "requirement": "Review child privacy, COPPA applicability, analytics absence, local data, policies and distribution."
+    },
+    {
+      "id": "hosting",
+      "owner": "K12Allergies release owner",
+      "status": "pending",
+      "requirement": "Approve deployment domain, hosting, rollback, support and versioning."
+    },
+    {
+      "id": "performance",
+      "owner": "Device QA",
+      "status": "pending",
+      "requirement": "Record median/p95 frame times, long stalls and memory on physical target devices; evaluate historical proposed targets against results."
+    }
+  ],
+  "releaseRule": "Never publish or describe as clinically/educationally certified or device-qualified while any manual gate is pending. Automated CI success is an engineering signal only."
+}
