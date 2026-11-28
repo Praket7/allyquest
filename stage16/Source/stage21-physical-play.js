@@ -89,16 +89,62 @@ if (compiledPack.worlds?.length===12) {
   shape(0,0,600,14,'#5b7d78');shape(0,196,600,49,'#ad9374');shape(0,194,600,6,'#f4e5ca');
   const glass=cx.createLinearGradient(75,20,470,210);glass.addColorStop(0,'#fff6e2ad');glass.addColorStop(1,'#fff6e200');cx.fillStyle=glass;cx.fillRect(0,0,600,230);
   shape(38,44,524,144,'#576d6c29',14);shape(34,39,524,144,'#f4eddb',14);shape(44,49,504,124,'#e6e5d9',8);
-  if(mode==='layout'||mode==='assemble'||mode==='stage'){
-   const titles=mode==='layout'?['PAPER','SUPPLIES','WELCOME']:mode==='assemble'?['BASE','SUPPORTS','MODEL']:['HOLD','CRAFT','WELCOME'];
-   for(let i=0;i<3;i++){const x=73+i*162;shape(x,81,132,74,i<step?'#b6d6c0':'#f9f5e8',7);
-    shape(x+9,92,114,45,i<step?'#8fbea3':'#d1bb99',5);words(titles[i],x+66,120,15,i<step?'#285d55':'#635d52');
-    if(i<step){oval(x+116,86,10,10,'#447b67');words('✓',x+116,92,15,'#fffdf5');}}
-  }else if(mode==='inspect'||mode==='recipe'){
-   for(let i=0;i<3;i++){const x=86+i*158;shape(x,70,106,97,i<step?'#bbd7c1':'#fffaf0',4);
-    shape(x+10,80,86,9,i<step?'#54867a':'#a7b4ad',2);
-    for(let j=0;j<4;j++)line(x+13,101+j*13,x+85-(j%2)*18,101+j*13,'#8ca1a0',2);
-    words(i===0?'RECORD':i===1?'CHANGE':'HOLD',x+53,164,11);}
+  if(mode==='layout'){
+   // Three spatially different work areas rather than identical menu cards.
+   ['PAPER DESK','SUPPLIES','WELCOME'].forEach((title,i)=>{
+    const X=138+i*162;
+    oval(X,166,57,12,'#766a5650');
+    shape(X-55,86,110,65,i<step?'#a2c7b0':'#c4a585',7);
+    shape(X-47,93,94,45,'#e9d7b8',4);
+    for(let j=0;j<4;j++)shape(X-37+j*19,103,15,25,j<i+1?'#aac7bf':'#f9edd1',2);
+    shape(X-27,143,14,28,'#8e7457',3);shape(X+13,143,14,28,'#8e7457',3);
+    words(title,X,84,12,'#34585c');
+    if(i<step){oval(X+46,100,10,10,'#4f9175');words('✓',X+46,105,14,'#fff9e7');}
+   });
+  }else if(mode==='assemble'){
+   // Three paper components physically build a non-food model bridge.
+   const Xs=[145,300,455];
+   for(let i=0;i<3;i++){
+    const X=Xs[i];oval(X,172,60,9,'#7b66554a');shape(X-59,146,118,16,'#c39e7d',5);
+    const done=i<step;
+    if(i===0){shape(X-49,117,98,26,done?'#a6c8b7':'#f3dab2',3);line(X-45,131,X+44,131,'#7b9b98',2);}
+    if(i===1){for(let q of [-28,15]){cx.fillStyle=done?'#81ad9a':'#ecd0ab';cx.beginPath();cx.moveTo(X+q,140);cx.lineTo(X+q+23,94);cx.lineTo(X+q+47,140);cx.fill();}}
+    if(i===2){shape(X-45,103,90,13,done?'#8bad9e':'#ddc5aa',3);for(let j=0;j<3;j++)line(X-33,123+j*8,X+33,123+j*8,'#849b98',2);}
+    words(['BASE','SUPPORTS','DISPLAY'][i],X,83,13);
+    if(done){oval(X+52,90,10,10,'#4f9175');words('✓',X+52,95,14,'#fff9e7');}
+   }
+  }else if(mode==='stage'){
+   // Distinct festival stations: hold bin, craft table and welcome arch.
+   for(let i=0;i<3;i++){
+    const X=138+i*162,done=i<step;
+    oval(X,167,65,12,'#77675046');
+    if(i===0){shape(X-50,112,100,53,done?'#88b7a7':'#c5ab85',5);shape(X-44,100,88,18,'#a77b66',3);words('HOLD',X,143,16,'#fff7e5');}
+    if(i===1){shape(X-57,138,114,12,'#c9a786',4);for(let k=0;k<5;k++)shape(X-47+k*19,102,16,34,['#edcf9d','#b8d4d1','#d9b1c0'][k%3],3);
+     shape(X-47,148,10,20,'#99795e',2);shape(X+36,148,10,20,'#99795e',2);}
+    if(i===2){line(X-40,83,X-40,171,'#9e876b',7);line(X+40,83,X+40,171,'#9e876b',7);shape(X-45,83,90,44,done?'#87b1a1':'#edd5aa',5);words('WELCOME',X,109,13);}
+    words(['STAFF HOLD','PAPER CRAFT','OPEN INVITE'][i],X,79,12);
+    if(done){oval(X+52,91,10,10,'#4f9175');words('✓',X+52,96,14,'#fff9e7');}
+   }
+  }else if(mode==='inspect'){
+   for(let i=0;i<3;i++){
+    const X=143+i*157,done=i<step;
+    oval(X,170,54,11,'#6d66504b');
+    shape(X-50,107,100,60,done?'#a7bea9':'#bc9871',4);
+    for(let k=0;k<4;k++)line(X-47,115+k*13,X+45,115+k*13,'#e1c39b',1);
+    shape(X-22,118,44,32,done?'#e2f0e4':'#f6e5bc',2);
+    words(['CARTON','RECORD','HOLD'][i],X,137,11,'#4a6867');
+    if(done){oval(X+45,97,10,10,'#4f9175');words('✓',X+45,102,14,'#fff9e7');}
+   }
+  }else if(mode==='recipe'){
+   for(let i=0;i<3;i++){
+    const X=139+i*161,done=i<step;
+    shape(X-54,76,108,96,done?'#a4c6b3':'#fff9e8',5);
+    shape(X-44,88,88,13,done?'#4d8377':'#c3ac8b',2);
+    for(let j=0;j<4;j++)line(X-42,112+j*13,X+42-(j%2)*26,112+j*13,'#9baaa6',2);
+    if(i===1){oval(X+38,154,10,10,'#d8b577');words('!',X+38,159,16,'#775a40');}
+    words(['RECIPE','CHANGES','STAFF REVIEW'][i],X,70,12);
+    if(done){oval(X+44,91,10,10,'#4f9175');words('✓',X+44,96,14,'#fff9e7');}
+   }
   }else if(mode==='wash'){
    shape(226,76,148,71,'#a2bcc2',14);oval(300,113,63,24,'#5a8d99');
    oval(300,117,48,17,'#a3dbe1');
@@ -106,6 +152,15 @@ if (compiledPack.worlds?.length===12) {
    for(let i=0;i<(step===0?0:step===1?4:8);i++)oval(269+(i%4)*20,105+(i%3)*13,6,5,'#f9f6e3');
    if(step>=2)for(let i=0;i<6;i++){oval(341+(i%2)*7,90+i*7,3,6,'#86c8e6');}
    words(step===0?'SOAP':step===1?'SCRUB':'RINSE',300,165,17);
+   // Tap the real stations from left to right, or use the keyboard controls.
+   for(let i=0;i<3;i++){
+    const X=138+i*162,done=i<step;
+    if(i===0){shape(X-34,110,68,50,'#b6d3c9',5);shape(X-18,95,36,20,'#7ea99e',3);}
+    if(i===1){oval(X,128,32,18,'#d2ab87');for(let j=0;j<5;j++)oval(X-24+j*12,115,5,8,'#eac2a2');}
+    if(i===2){line(X,96,X,125,'#8aa9ac',8);line(X,96,X+25,96,'#c6dcda',9);for(let j=0;j<3;j++)oval(X+17+j*7,132+j*7,2,6,'#83c5dc');}
+    words(['SOAP','SCRUB','RINSE'][i],X,180,12,'#3c6870');
+    if(done){oval(X+40,100,10,10,'#4f9175');words('✓',X+40,105,14,'#fff9e7');}
+   }
   }else if(mode==='paint'){
    shape(169,53,264,120,'#9b8269',6);shape(179,60,244,105,'#fcf6df',4);
    for(let i=0;i<step;i++){cx.strokeStyle=['#7ca6a7','#d0a07a','#b19bc6'][i];cx.lineWidth=10;cx.lineCap='round';
@@ -145,8 +200,8 @@ if (compiledPack.worlds?.length===12) {
   // Targets on the illustrated table actually respond to pointer taps.
   // Native button alternatives are always available below for keyboard users.
   const n=x<225?0:x<375?1:2;
-  if(running.spec.mode==='toss')choose(n,true);
-  if(running.spec.mode==='route')choose(n,true);
+  if(n!==running.step){feedback.textContent='Use the next physical station in the sequence, or choose an accessible action below.';return;}
+  choose(running.spec.steps[running.step][2],true);
  });
  function render() {
   if(!running)return;
