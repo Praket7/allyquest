@@ -234,6 +234,30 @@ def compile_worlds(pack):
                     room['graph']['nodes']['flagship-setup']={'prompt':setup,'edges':[payoff]}
                     room['graph']['nodes']['flagship-review']={'prompt':'Show the completed activity to '+adult+'.','edges':[{'kind':'consult','id':'adult','next':'done','label':'Review with '+adult,'lesson':end}]}
                     room['flagship']={'object':object_id,'action':action,'payoff':visible,'venue':venue,'kind':template}
+                # Campaign-wide remaster: preserve the original required safety path,
+                # then add a context-specific physical outcome under adult direction.
+                # Emergency drills must never gain a delaying task.
+                if not emergency and not room.get('flagship'):
+                    nodes=room['graph']['nodes']
+                    candidates=[o for o in room['objects'] if o['id'] in ('board','activity','notice','sink','review','counter')]
+                    review=nodes.get('review')
+                    if candidates and review and len(review['edges'])==1 and review['edges'][0]['kind']=='consult' and review['edges'][0]['next']=='done':
+                        # Prefer an object already used by the original graph, so
+                        # its physical interaction and accessibility route exist.
+                        prior={e['id']:e for n in nodes.values() for e in n['edges'] if e['kind'] in ('use','gesture')}
+                        available=[o for o in candidates if o['id'] in prior]
+                        if available:
+                            obj=available[(ei+gi)%len(available)]; oid=obj['id']; original_edge=prior[oid]
+                            action=original_edge['kind']; label=obj['label']
+                            prompt=('Practice the reviewed procedure at ' if action=='gesture' else 'Show the reviewed plan at ')+label.lower()+'.'
+                            outcome=venue+': '+label+' is ready for the adult to review.'
+                            review['edges'][0]['next']='remaster-action'
+                            review['edges'][0]['lesson']='Follow the adult’s practice instructions. '+prompt
+                            edge={'kind':action,'id':oid,'next':'remaster-review','label':label,'lesson':outcome}
+                            if action=='gesture':edge['n']=original_edge['n']
+                            nodes['remaster-action']={'prompt':prompt,'edges':[edge]}
+                            nodes['remaster-review']={'prompt':'Check the result with '+adult+'.','edges':[{'kind':'consult','id':'adult','next':'done','label':'Review with '+adult,'lesson':end}]}
+                            room['remaster']={'object':oid,'action':action,'outcome':outcome}
                 room['meta'][0]=venue;room['look'][3]=venue.upper();room['lesson']={'title':title,'theme':venue,'why':problem,'end':end}
                 room['story']=[title,problem,end,'Friendship note','Give the note to '+friend+'.','Invite without pressure.','activity'];room['charm']=title+' charm';room['education']['objective']=rid
                 room['crew']['jobs']=['Check '+new_names['record'].lower(),'Make participation welcoming'];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
