@@ -26,6 +26,7 @@ with sync_playwright() as pw:
     page.goto(HTML.resolve().as_uri(),wait_until='load',timeout=60000)
     page.evaluate('i=>ALLY_JOURNEY_QA.seedBoundary(i)',index)
     page.evaluate('i=>ALLY_DEBUG.startLevel(i)',index)
+    assert page.evaluate('ALLY_DEBUG.getState().selected')=='ethan','Default hero changed without player selection'
     page.wait_for_timeout(130)
     lev=PACK['levels'][index]
     def walk(x):
