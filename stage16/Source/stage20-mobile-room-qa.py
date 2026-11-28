@@ -65,9 +65,8 @@ with sync_playwright() as pw:
     assert 0<=dims['button'][0]<dims['button'][2]<=width+2 and 0<=dims['button'][1]<dims['button'][3]<=height+2,('Action button clipped',dims)
     # Geometry alone missed a real dark-on-dark objective and controls hiding
     # the task prompt. Assert readable pixel-independent contrast and separation.
-    import re
     def luminance(rgb_css):
-     values=[float(x)/255 for x in re.findall(r'\\d+(?:\\.\\d+)?',rgb_css)[:3]]
+     values=[float(x)/255 for x in rgb_css.replace('rgba','').replace('rgb','').strip('()').split(',')[:3]]
      assert len(values)==3,('Could not interpret CSS color',rgb_css)
      linear=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in values]
      return .2126*linear[0]+.7152*linear[1]+.0722*linear[2]
