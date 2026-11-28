@@ -189,14 +189,20 @@ if (compiledPack.worlds?.length===12) {
   if(evt.type==='pointerdown'){running.strokeStart=[evt.clientX,evt.clientY];try{art.setPointerCapture(evt.pointerId)}catch{}return}
   if(evt.type==='pointerup'&&running.strokeStart){
    const [x,y]=running.strokeStart;running.strokeStart=null;
-   if(Math.hypot(evt.clientX-x,evt.clientY-y)>24)choose(running.spec.steps[1][2],true);
-   else feedback.textContent='Draw a longer stroke across the paper, or use the accessible Paint a stroke button.';
+   if(Math.hypot(evt.clientX-x,evt.clientY-y)>24){
+    running.ignoreFollowingClick=true;
+    choose(running.spec.steps[1][2],true);
+   }else feedback.textContent='Draw a longer stroke across the paper, or use the accessible Paint a stroke button.';
   }
  }
  art.addEventListener('pointerdown',paintModePointer);art.addEventListener('pointerup',paintModePointer);
  art.addEventListener('pointercancel',()=>{if(running)running.strokeStart=null});
  art.addEventListener('click',evt=>{
-  if(!running||running.spec.mode==='paint'&&running.step===1)return;
+  if(!running)return;
+  // A completed drag generates a synthetic click on many browsers. It must not
+  // also trigger the *next* painting action or skip an educational step.
+  if(running.ignoreFollowingClick){running.ignoreFollowingClick=false;return;}
+  if(running.spec.mode==='paint'&&running.step===1)return;
   const b=art.getBoundingClientRect(),x=(evt.clientX-b.left)/b.width*600;
   // Targets on the illustrated table actually respond to pointer taps.
   // Native button alternatives are always available below for keyboard users.
@@ -251,7 +257,7 @@ if (compiledPack.worlds?.length===12) {
  function open(r,object){
   const worldIndex=Number(r.task.id.slice(1,3)),spec=ACTS[worldIndex];
   if(!spec)return false;
-  running={id:r.task.id,object,world:worldIndex,spec,step:0,strokeStart:null};lock=false;
+  running={id:r.task.id,object,world:worldIndex,spec,step:0,strokeStart:null,ignoreFollowingClick:false};lock=false;
   render();dlg.showModal();dlg.querySelector('#aq21-close').focus({preventScroll:true});return true;
  }
  const underlying21=roomUse;
