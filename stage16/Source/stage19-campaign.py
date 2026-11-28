@@ -158,6 +158,23 @@ LABELS={
 ENDS={
  'birthday-invitation':'Invite everyone; eating is never a requirement.', 'bakery-order':'Keep uncertain food on hold until an adult reviews the current ingredients and preparation.', 'library-club':'Recognize participation with a reviewed non-food reward.', 'shared-lunch':'Enjoy time together without sharing food; follow the individual plan.', 'sports-break':'Keep food and equipment separate and follow adult-directed handwashing and cleaning.', 'recipe-revision':'Check current information; old ingredient records do not authorize a new item.', 'class-science':'Use adult-reviewed non-food activity materials.', 'art-supplies':'Hold uncertain craft materials and arrange reviewed paper alternatives.', 'bus-trip':'Keep the current plan with responsible staff and protect private information.', 'market-stall':'Hold an uncertain delivery and document the missing information.', 'handwash-club':'Wash with soap and water; let the adult direct equipment cleaning.', 'picnic-weather':'Keep uncertain food separate and offer a non-food activity.', 'club-bullying':'Listen, report concerns privately and include friends without pressure.', 'cafe-order':'Ask about current ingredients and preparation; the adult reviews the order.', 'substitute-teacher':'Share staff procedures privately and offer choices without food pressure.', 'emergency-rehearsal':'Get adult and emergency help immediately. Do not delay for investigation.', 'accessible-fair':'Offer adult-reviewed non-food prizes and activities.', 'festival-supply':'Separate uncertain supplies and return used equipment for adult-directed cleaning.', 'welcome-rehearsal':'Enjoy music together without requiring food.', 'welcome-promise':'Keep uncertain supplies on hold, follow hygiene procedures, include everyone and obtain adult review.'}
 
+# Eleven authored flagship beats. These are extra playable object interactions,
+# not a replacement for an adult check or an automatic food-safety decision.
+# Distinct actions produce visible scene outcomes in stage20-flagship-scenes.js.
+FLAGSHIP_BEATS={
+ 2:('board','use',0,'Put the inclusive class plan on the board.','The board now shows a non-food choice everyone can join.'),
+ 3:('board','use',0,'Post the receiving hold notice at the stock board.','The unverified delivery remains on hold for staff review.'),
+ 4:('board','use',0,'Show the updated bakery recipe status.','The changed recipe is clearly marked for responsible staff.'),
+ 5:('sink','gesture',3,'Practice washing hands with soap and water at the sink.','The team has practiced handwashing; an adult still directs equipment cleaning.'),
+ 6:('activity','gesture',3,'Arrange the paper model on the experiment bench.','The science demonstration now has a non-food activity.'),
+ 7:('board','use',0,'Display the inclusive art invitation.','The gallery invitation welcomes every friend without food pressure.'),
+ 8:('notice','use',0,'Point out the staff contact and meeting place.','The trip notice shows where to find a responsible adult.'),
+ 9:('sink','gesture',3,'Practice washing hands at the shelter sink.','The picnic has a handwashing practice station and non-food activity.'),
+ 10:('board','use',0,'Post the respectful community activity plan.','The community board now offers a private, inclusive way to join.'),
+ 11:('activity','gesture',3,'Set up the non-food ring-toss game.','The booth is ready for an inclusive non-food activity.'),
+ 12:('board','use',0,'Display the festival hold-and-review plan.','The final festival notice separates uncertain supplies from activities.')
+}
+
 def compile_worlds(pack):
     base=copy.deepcopy(pack)
     assert len(base['levels'])==25
@@ -205,6 +222,18 @@ def compile_worlds(pack):
                         kind,oid=edge['kind'],edge['id']; label=new_names[oid]
                         prompts.append(('Ask '+adult if kind=='consult' else 'Carry '+label.lower()+' to '+new_names[edge['to']].lower() if kind=='move' else 'Practice '+label.lower() if kind=='gesture' else 'Inspect '+label.lower()))
                     n['prompt']=' or '.join(prompts)+'.'
+                if ei==0 and not emergency:
+                    object_id,action,count,setup,visible=FLAGSHIP_BEATS[wi+1]
+                    assert object_id in new_names
+                    review=room['graph']['nodes']['review']
+                    assert len(review['edges'])==1 and review['edges'][0]['kind']=='consult'
+                    review['edges'][0]['next']='flagship-setup'
+                    review['edges'][0]['lesson']='The adult reviewed the fictional plan. '+setup
+                    payoff={'kind':action,'id':object_id,'next':'flagship-review','label':new_names[object_id], 'lesson':visible}
+                    if count:payoff['n']=count
+                    room['graph']['nodes']['flagship-setup']={'prompt':setup,'edges':[payoff]}
+                    room['graph']['nodes']['flagship-review']={'prompt':'Show the completed activity to '+adult+'.','edges':[{'kind':'consult','id':'adult','next':'done','label':'Review with '+adult,'lesson':end}]}
+                    room['flagship']={'object':object_id,'action':action,'payoff':visible,'venue':venue,'kind':template}
                 room['meta'][0]=venue;room['look'][3]=venue.upper();room['lesson']={'title':title,'theme':venue,'why':problem,'end':end}
                 room['story']=[title,problem,end,'Friendship note','Give the note to '+friend+'.','Invite without pressure.','activity'];room['charm']=title+' charm';room['education']['objective']=rid
                 room['crew']['jobs']=['Check '+new_names['record'].lower(),'Make participation welcoming'];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
