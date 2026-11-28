@@ -292,7 +292,7 @@ if (compiledPack.worlds?.length===12) {
   cx.restore();
  }
  function pointerDown(e){
-  const a=running;if(!a||!a.armed||lock||e.button!==0||a.spec.mode==='talk')return;
+  const a=running;if(!a||!a.armed||a.gesture||lock||e.button!==0||!e.isPrimary||a.spec.mode==='talk')return;
   const p=point(e),m=a.spec.mode,q=target(a);
   const okay=drags.has(m)?at(p,300,213,45,22):m==='paint'?at(p,301,112,122,52):m==='wash'&&a.step===1?at(p,300,125,52,47):at(p,q.x,q.y,65,58);
   if(!okay){feedback.textContent=instruction(a);return}
@@ -324,7 +324,11 @@ if (compiledPack.worlds?.length===12) {
  art.addEventListener('pointerdown',pointerDown);
  art.addEventListener('pointermove',pointerMove);
  art.addEventListener('pointerup',pointerUp);
- art.addEventListener('pointercancel',()=>{if(running){running.gesture=null;illustration()}});
+ const cancelGesture=()=>{if(running?.gesture){running.gesture=null;illustration();feedback.textContent='Action cancelled. Try again or use Perform this action.'}};
+ art.addEventListener('pointercancel',e=>{if(running?.gesture?.id===e.pointerId)cancelGesture()});
+ art.addEventListener('lostpointercapture',e=>{if(running?.gesture?.id===e.pointerId)cancelGesture()});
+ window.addEventListener('blur',cancelGesture);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture()});
  // No click listener: the pointerup action is applied exactly once, including
  // touch and painting. Native buttons provide the equivalent non-drag route.
  function render() {
@@ -383,6 +387,7 @@ if (compiledPack.worlds?.length===12) {
  function open(r,object){
   const worldIndex=Number(r.task.id.slice(1,3)),spec=ACTS[worldIndex];
   if(!spec)return false;
+  clearInputs();roomKeys.clear();roomPointer=null;r.path=[];r.pending=null;r.target=null;r.afterPick=null;
   running={id:r.task.id,object,world:worldIndex,spec,step:0,armed:false,gesture:null,strokes:[]};lock=false;
   render();dlg.showModal();dlg.querySelector('#aq21-close').focus({preventScroll:true});return true;
  }

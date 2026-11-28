@@ -44,13 +44,22 @@ with sync_playwright() as pw:
      assert not errors,errors
      assert not requests,requests
      page.screenshot(path=str(OUT/f"{browser_name}-{profile}-start.png"))
+     assert page.locator("#map").is_visible(), "Play must open world map"
      if profile!="desktop":
-      page.locator("#settings-button").click()
+      page.locator("#map-settings").click()
       expect(page.locator("[data-aq20-export]")).to_be_visible()
       assert page.locator("#overlay .panel").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"),"settings panel has horizontal overflow"
       page.locator("[data-aq20-import]").scroll_into_view_if_needed()
       page.screenshot(path=str(OUT/f"{browser_name}-{profile}-settings.png"))
       page.locator("[data-close]").click()
+      assert page.locator("#map").is_visible()
+      page.locator("[data-world19=\"welcome\"]").click()
+      assert page.locator(".map-play:enabled").count()==1
+      page.locator(".map-play:enabled").first.click()
+      page.locator("#settings-button").click()
+      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      page.locator("[data-close]").click()
+      assert page.locator("#hud").is_visible()
      if profile=="desktop":
       # A forged numeric counter must never unlock a world.
       page.evaluate("""()=>localStorage.setItem('allyquest.welcome.five.v1',JSON.stringify({unlocked:301,selected:'ari',completed:{}}))""")
