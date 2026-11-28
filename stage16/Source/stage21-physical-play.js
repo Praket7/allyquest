@@ -195,7 +195,7 @@ if (compiledPack.worlds?.length===12) {
  art.addEventListener('pointerdown',paintModePointer);art.addEventListener('pointerup',paintModePointer);
  art.addEventListener('pointercancel',()=>{if(running)running.strokeStart=null});
  art.addEventListener('click',evt=>{
-  if(!running||running.spec.mode==='paint')return;
+  if(!running||running.spec.mode==='paint'&&running.step===1)return;
   const b=art.getBoundingClientRect(),x=(evt.clientX-b.left)/b.width*600;
   // Targets on the illustrated table actually respond to pointer taps.
   // Native button alternatives are always available below for keyboard users.
