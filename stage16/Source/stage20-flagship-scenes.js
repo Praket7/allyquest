@@ -91,6 +91,28 @@ if(compiledPack.worlds?.length===12){
   stroke(18,-67,23,-62,'#356d58',3);stroke(23,-62,31,-73,'#356d58',3);
   rx.restore();
  };
+ // Existing bounded crew AI retains its independent routes and collision checks.
+ // During flagship beats it occasionally visits the physical activity or adult,
+ // rather than remaining a decorative loop. No NPC can complete a safety step.
+ const assign20=crewAssign;
+ crewAssign=function(r,p,mode){
+  assign20(r,p,mode);
+  const flag=r&&compiledPack.rooms[r.task.id]?.flagship;
+  const phase=r?.trace?.graph?.node;
+  if(!flag||!p||!r.crew||r.crew.phase==='emergency'||preferences.reducedMotion
+     ||(phase!=='flagship-setup'&&phase!=='flagship-review'))return;
+  // Only the peer changes intention. The helper remains autonomous and separate.
+  if(p!==r.peer)return;
+  const target=roomObject(phase==='flagship-setup'?flag.object:'adult');
+  const place=target&&crewApproachTarget(r,target,p);
+  if(!place||!spatialFree(place.x,place.z))return;
+  const route=crewGoal(p,place);if(!route?.length)return;
+  p.path=route;p.goal=place;p.workTarget=target;
+  p.intent=phase==='flagship-setup'?'observe the activity':'check with staff';
+  p.dwell=1;
+  // Preserve the bounded 24-item AI history; do not forge interactions.
+  p.history.push(p.intent);if(p.history.length>24)p.history.shift();
+ };
  const hud20=roomHUD;
  roomHUD=function(){
   hud20();if(!room||!current())return;
