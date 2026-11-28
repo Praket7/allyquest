@@ -68,14 +68,19 @@ def run(spec):
       p.locator('#aq21-options [data-aq21-correct]').click()
       if mode=='talk':continue
       assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().armed'),(rid,'action not armed')
+      if step==0:shot('physical-armed')
       if variant=='pointer':
        area=p.locator('#aq21-canvas').bounding_box()
        def point(x,y):return (area['x']+area['width']*x/600,area['y']+area['height']*y/245)
        x=[138,300,462][step]
        if mode in ('layout','assemble','stage','toss'):
-        p.mouse.move(*point(300,213));p.mouse.down();p.mouse.move(*point(x,118 if mode=='toss' else 130),steps=8);p.mouse.up()
+        p.mouse.move(*point(300,213));p.mouse.down();p.mouse.move(*point(x,118 if mode=='toss' else 130),steps=8)
+        if step==0:shot('physical-drag')
+        p.mouse.up()
        elif mode=='paint':
-        p.mouse.move(*point(225,115));p.mouse.down();p.mouse.move(*point(375,92),steps=8);p.mouse.up()
+        p.mouse.move(*point(225,115));p.mouse.down();p.mouse.move(*point(375,92),steps=8)
+        if step==0:shot('physical-drag')
+        p.mouse.up()
        elif mode=='wash' and step==1:
         p.mouse.move(*point(270,125));p.mouse.down();p.mouse.move(*point(330,120),steps=4);p.mouse.move(*point(274,135),steps=4);p.mouse.up()
        else:p.mouse.click(*point(x,78 if mode=='route' and step==1 else 130))
