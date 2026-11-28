@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   browser=engine.launch(headless=True)
   try:
    for profile,width,height in profiles:
-    ctx=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce",service_workers="block")
+    ctx=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce",service_workers="block",accept_downloads=True)
     page=ctx.new_page()
     errors=[];requests=[]
     page.on("pageerror",lambda exc:errors.append(str(exc)))
@@ -57,6 +57,22 @@ with sync_playwright() as pw:
       page.locator("#home-play").click(timeout=10000)
       assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Continue did not respect earned Maplewood progression"
       page.screenshot(path=str(OUT/f"{browser_name}-desktop-restore.png"))
+      page.locator("#settings-button").click()
+      with page.expect_download() as saved:
+       page.locator("[data-aq20-export]").click()
+      backup=json.loads(Path(saved.value.path()).read_text())
+      assert backup["app"]=="AllyQuest" and backup["version"]==1
+      assert len(backup["progress"]["completed"])==25,"backup lost completed adventures"
+      # Reject malformed files without changing progress.
+      page.locator("[data-aq20-file]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
+      assert "not an Ally Quest" in page.locator(".aq20-save-status").inner_text()
+      assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
+      page.locator("[data-aq20-file]").set_input_files({"name":"restore.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
+      assert "25 completed adventures" in page.locator(".aq20-save-status").inner_text()
+      page.get_by_role("button",name="Confirm restore").click()
+      page.locator("#home-play").wait_for(state="visible",timeout=20000)
+      assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
+      assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).selected""")=="ari"
      assert not errors,errors
      assert not requests,requests
      check["status"]="pass"
