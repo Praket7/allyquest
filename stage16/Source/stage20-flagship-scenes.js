@@ -15,7 +15,7 @@ if(compiledPack.worlds?.length===12){
   'w11-01':['#e9d1a3','#fff0c2','#95634d','FAIR BOOTH'],
   'w12-01':['#c9d9c0','#ffedb4','#59867b','FRIENDSHIP FEST']
  };
- const current=()=>room&&palettes[room.task.id]&&compiledPack.rooms[room.task.id]?.flagship;
+ const current=()=>room&&(compiledPack.rooms[room.task.id]?.flagship||compiledPack.rooms[room.task.id]?.remaster);
  const box=(x,y,w,h,c,r=3)=>rrect(x,y,w,h,c,r);
  const stroke=(x,y,X,Y,c,w=1)=>rline(x,y,X,Y,c,w);
  const oval=(x,y,w,h,c)=>rell(x,y,w,h,c);
@@ -75,15 +75,15 @@ if(compiledPack.worlds?.length===12){
   }
   rx.restore();
  }
- const wall20=wallArt;
- wallArt=function(p,t){wall20(p,t);const id=room?.task.id;if(palettes[id]&&current())bespokeWall(id,p)};
+ const wall20=architecturalDetail;
+ architecturalDetail=function(t,kind){wall20(t,kind);const id=room?.task.id;if(palettes[id]&&current())bespokeWall(id,t)};
  // The physical room changes after the player completes its flagship action.
  // This is painted behind people/items, never as a floating completion dialog.
  const detail20=drawDetailedItem;
  drawDetailedItem=function(o){
   detail20(o);
   const r=room,flag=current();
-  if(!r||!flag||o.id!==flag.object||!['flagship-review','done'].includes(r.trace?.graph?.node))return;
+  if(!r||!flag||o.id!==flag.object||!['flagship-review','remaster-review','done'].includes(r.trace?.graph?.node))return;
   // The action visibly changes the object itself: a filled paper plan on
   // the existing easel, or a reviewed notice on the actual workstation.
   rx.save();
@@ -117,18 +117,18 @@ if(compiledPack.worlds?.length===12){
  const assign20=crewAssign;
  crewAssign=function(r,p,mode){
   assign20(r,p,mode);
-  const flag=r&&compiledPack.rooms[r.task.id]?.flagship;
+  const flag=r&&(compiledPack.rooms[r.task.id]?.flagship||compiledPack.rooms[r.task.id]?.remaster);
   const phase=r?.trace?.graph?.node;
   if(!flag||!p||!r.crew||r.crew.phase==='emergency'||preferences.reducedMotion
-     ||(phase!=='flagship-setup'&&phase!=='flagship-review'))return;
+     ||(!['flagship-setup','flagship-review','remaster-action','remaster-review'].includes(phase)))return;
   // Only the peer changes intention. The helper remains autonomous and separate.
   if(p!==r.peer)return;
-  const target=roomObject(phase==='flagship-setup'?flag.object:'adult');
+  const target=roomObject(['flagship-setup','remaster-action'].includes(phase)?flag.object:'adult');
   const place=target&&crewApproachTarget(r,target,p);
   if(!place||!spatialFree(place.x,place.z))return;
   const route=crewGoal(p,place);if(!route?.length)return;
   p.path=route;p.goal=place;p.workTarget=target;
-  p.intent=phase==='flagship-setup'?'observe the activity':'check with staff';
+  p.intent=['flagship-setup','remaster-action'].includes(phase)?'observe the activity':'check with staff';
   p.dwell=1;
   // Preserve the bounded 24-item AI history; do not forge interactions.
   p.history.push(p.intent);if(p.history.length>24)p.history.shift();
@@ -140,7 +140,7 @@ if(compiledPack.worlds?.length===12){
  drawFixture=function(f,t){
   fixture20(f,t);
   const flag=current(),r=room;
-  if(!flag||!r||!['flagship-review','done'].includes(r.trace?.graph?.node))return;
+  if(!flag||!r||!['flagship-review','remaster-review','done'].includes(r.trace?.graph?.node))return;
   const object=roomObject(flag.object);
   if(object?.surface!==f)return;
   const X=sx(f.x,f.z),Y=sy(f.z)-fixtureHeight(f);
@@ -194,5 +194,5 @@ if(compiledPack.worlds?.length===12){
  @media(max-height:450px) and (orientation:landscape){#aq-room .aq-room-goal{max-width:60%;bottom:5px;padding:5px 8px;left:6px;transform:none}#aq-room-goal{font-size:12px}#aq-room-feedback{font-size:10px}#aq-room .aq-room-controls{right:6px;bottom:6px}}
  @media(prefers-reduced-motion:reduce){#aq-room .aq-room-goal{transition:none!important}}
  `;document.head.append(css20);
- if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE20_FLAGSHIP_QA={id:()=>room?.task.id||null,scene:()=>!!current(),node:()=>room?.trace?.graph?.node||null,completed:()=>!!room&&['flagship-review','done'].includes(room.trace?.graph?.node),count:Object.keys(palettes).length};
+ if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE20_FLAGSHIP_QA={id:()=>room?.task.id||null,scene:()=>!!current(),node:()=>room?.trace?.graph?.node||null,completed:()=>!!room&&['flagship-review','remaster-review','done'].includes(room.trace?.graph?.node),count:Object.keys(palettes).length};
 }
