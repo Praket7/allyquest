@@ -44,6 +44,13 @@ with sync_playwright() as pw:
      assert not errors,errors
      assert not requests,requests
      page.screenshot(path=str(OUT/f"{browser_name}-{profile}-start.png"))
+     if profile!="desktop":
+      page.locator("#settings-button").click()
+      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      assert page.locator("#overlay .panel").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"),"settings panel has horizontal overflow"
+      page.locator("[data-aq20-import]").scroll_into_view_if_needed()
+      page.screenshot(path=str(OUT/f"{browser_name}-{profile}-settings.png"))
+      page.locator("[data-close]").click()
      if profile=="desktop":
       # A forged numeric counter must never unlock a world.
       page.evaluate("""()=>localStorage.setItem('allyquest.welcome.five.v1',JSON.stringify({unlocked:301,selected:'ari',completed:{}}))""")
@@ -58,6 +65,9 @@ with sync_playwright() as pw:
       assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Continue did not respect earned Maplewood progression"
       page.screenshot(path=str(OUT/f"{browser_name}-desktop-restore.png"))
       page.locator("#settings-button").click()
+      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      assert page.locator("#overlay .panel").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"),"desktop settings overflow"
+      page.screenshot(path=str(OUT/f"{browser_name}-desktop-settings.png"))
       with page.expect_download() as saved:
        page.locator("[data-aq20-export]").click()
       backup=json.loads(Path(saved.value.path()).read_text())
