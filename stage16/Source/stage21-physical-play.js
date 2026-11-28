@@ -151,7 +151,8 @@ if (compiledPack.worlds?.length===12) {
    line(311,61,311,91,'#718d90',11);line(311,60,347,60,'#c5dbdd',9);line(347,60,347,84,'#c5dbdd',9);
    for(let i=0;i<(step===0?0:step===1?4:8);i++)oval(269+(i%4)*20,105+(i%3)*13,6,5,'#f9f6e3');
    if(step>=2)for(let i=0;i<6;i++){oval(341+(i%2)*7,90+i*7,3,6,'#86c8e6');}
-   words(step===0?'SOAP':step===1?'SCRUB':'RINSE',300,165,17);
+   // The three labelled fixtures are the task controls; do not overlay another
+   // phase label across the handwashing illustration.
    // Tap the real stations from left to right, or use the keyboard controls.
    for(let i=0;i<3;i++){
     const X=138+i*162,done=i<step;
