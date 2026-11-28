@@ -1,0 +1,66 @@
+name: Stage 20 cross-browser qualification
+on:
+  pull_request:
+    paths:
+      - 'stage16/Source/**'
+      - '.github/workflows/stage20.yml'
+  workflow_dispatch:
+concurrency:
+  group: allyquest-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: stage16/Source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact source and validate 300 adventures
+        run: |
+          python build-stage19.py
+          node stage19-tests.cjs
+          node stage20-flagship-content-tests.cjs
+          node stage20-campaign-regressions.cjs
+          sha256sum ../Ally_Quest_300.html
+      - name: Install pinned browser engines and dependencies
+        run: |
+          python -m pip install playwright==1.51.0 pillow==11.2.1
+          for source in /etc/apt/sources.list.d/*; do
+            if grep -q 'packages.microsoft.com/ubuntu/24.04/prod' "$source"; then
+              sudo mv "$source" "$source.disabled"
+            fi
+          done
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Test native offline operation in three browser engines and four viewports
+        run: python stage20-qualification.py
+      - name: Play all eleven flagship episodes through real movement and room interactions
+        run: |
+          AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage20/flagship python stage19-playthrough.py 26 51 76 101 126 151 176 201 226 251 276 --modes pointer --workers 2
+      - name: Complete three portrait-phone flagship adventures using accessible real-object controls
+        run: |
+          AQ_PLAYTHROUGH_VIEWPORT=390x844 AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage20/phone-gameplay python stage19-playthrough.py 26 101 251 --modes access --workers 1
+      - name: Verify full-bleed playable rooms on 15 portrait and landscape profiles
+        run: python stage20-mobile-room-qa.py
+      - name: Build inspected flagship screenshot evidence
+        run: python stage20-contact-sheet.py
+      - name: Validate documented release gates
+        run: python stage20-release-gates.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage20-browser-qualification
+          path: |
+            stage16/Source/qa-stage20/
+            stage16/Ally_Quest_300.html
+            stage16/Source/stage20-release-evidence.json
+          retention-days: 14

@@ -5,6 +5,9 @@ on:
       - 'stage16/Source/**'
       - '.github/workflows/stage17.yml'
   workflow_dispatch:
+concurrency:
+  group: allyquest-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

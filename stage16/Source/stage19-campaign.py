@@ -158,6 +158,23 @@ LABELS={
 ENDS={
  'birthday-invitation':'Invite everyone; eating is never a requirement.', 'bakery-order':'Keep uncertain food on hold until an adult reviews the current ingredients and preparation.', 'library-club':'Recognize participation with a reviewed non-food reward.', 'shared-lunch':'Enjoy time together without sharing food; follow the individual plan.', 'sports-break':'Keep food and equipment separate and follow adult-directed handwashing and cleaning.', 'recipe-revision':'Check current information; old ingredient records do not authorize a new item.', 'class-science':'Use adult-reviewed non-food activity materials.', 'art-supplies':'Hold uncertain craft materials and arrange reviewed paper alternatives.', 'bus-trip':'Keep the current plan with responsible staff and protect private information.', 'market-stall':'Hold an uncertain delivery and document the missing information.', 'handwash-club':'Wash with soap and water; let the adult direct equipment cleaning.', 'picnic-weather':'Keep uncertain food separate and offer a non-food activity.', 'club-bullying':'Listen, report concerns privately and include friends without pressure.', 'cafe-order':'Ask about current ingredients and preparation; the adult reviews the order.', 'substitute-teacher':'Share staff procedures privately and offer choices without food pressure.', 'emergency-rehearsal':'Get adult and emergency help immediately. Do not delay for investigation.', 'accessible-fair':'Offer adult-reviewed non-food prizes and activities.', 'festival-supply':'Separate uncertain supplies and return used equipment for adult-directed cleaning.', 'welcome-rehearsal':'Enjoy music together without requiring food.', 'welcome-promise':'Keep uncertain supplies on hold, follow hygiene procedures, include everyone and obtain adult review.'}
 
+# Eleven authored flagship beats. These are extra playable object interactions,
+# not a replacement for an adult check or an automatic food-safety decision.
+# Distinct actions produce visible scene outcomes in stage20-flagship-scenes.js.
+FLAGSHIP_BEATS={
+ 2:('board','use',0,'Put the inclusive class plan on the board.','The board now shows a non-food choice everyone can join.'),
+ 3:('board','use',0,'Post the receiving hold notice at the stock board.','The unverified delivery remains on hold for staff review.'),
+ 4:('board','use',0,'Show the updated bakery recipe status.','The changed recipe is clearly marked for responsible staff.'),
+ 5:('sink','gesture',3,'Practice washing hands with soap and water at the sink.','The team has practiced handwashing; an adult still directs equipment cleaning.'),
+ 6:('activity','gesture',3,'Arrange the paper model on the experiment bench.','The science demonstration now has a non-food activity.'),
+ 7:('board','use',0,'Display the inclusive art invitation.','The gallery invitation welcomes every friend without food pressure.'),
+ 8:('notice','use',0,'Point out the staff contact and meeting place.','The trip notice shows where to find a responsible adult.'),
+ 9:('sink','gesture',3,'Practice washing hands at the shelter sink.','The picnic has a handwashing practice station and non-food activity.'),
+ 10:('board','use',0,'Post the respectful community activity plan.','The community board now offers a private, inclusive way to join.'),
+ 11:('activity','gesture',3,'Set up the non-food ring-toss game.','The booth is ready for an inclusive non-food activity.'),
+ 12:('board','use',0,'Display the festival hold-and-review plan.','The final festival notice separates uncertain supplies from activities.')
+}
+
 def compile_worlds(pack):
     base=copy.deepcopy(pack)
     assert len(base['levels'])==25
@@ -205,15 +222,52 @@ def compile_worlds(pack):
                         kind,oid=edge['kind'],edge['id']; label=new_names[oid]
                         prompts.append(('Ask '+adult if kind=='consult' else 'Carry '+label.lower()+' to '+new_names[edge['to']].lower() if kind=='move' else 'Practice '+label.lower() if kind=='gesture' else 'Inspect '+label.lower()))
                     n['prompt']=' or '.join(prompts)+'.'
+                if gi==0 and ei==0 and not emergency:
+                    object_id,action,count,setup,visible=FLAGSHIP_BEATS[wi+1]
+                    assert object_id in new_names
+                    review=room['graph']['nodes']['review']
+                    assert len(review['edges'])==1 and review['edges'][0]['kind']=='consult'
+                    review['edges'][0]['next']='flagship-setup'
+                    review['edges'][0]['lesson']='The adult reviewed the fictional plan. '+setup
+                    payoff={'kind':action,'id':object_id,'next':'flagship-review','label':new_names[object_id], 'lesson':visible}
+                    if count:payoff['n']=count
+                    room['graph']['nodes']['flagship-setup']={'prompt':setup,'edges':[payoff]}
+                    room['graph']['nodes']['flagship-review']={'prompt':'Show the completed activity to '+adult+'.','edges':[{'kind':'consult','id':'adult','next':'done','label':'Review with '+adult,'lesson':end}]}
+                    room['flagship']={'object':object_id,'action':action,'payoff':visible,'venue':venue,'kind':template}
+                # Campaign-wide remaster: preserve the original required safety path,
+                # then add a context-specific physical outcome under adult direction.
+                # Emergency drills must never gain a delaying task.
+                if not emergency and not room.get('flagship'):
+                    nodes=room['graph']['nodes']
+                    candidates=[o for o in room['objects'] if o['id'] in ('board','activity','notice','sink','review','counter')]
+                    review=nodes.get('review')
+                    if candidates and review and len(review['edges'])==1 and review['edges'][0]['kind']=='consult' and review['edges'][0]['next']=='done':
+                        # Prefer an object already used by the original graph, so
+                        # its physical interaction and accessibility route exist.
+                        prior={e['id']:e for n in nodes.values() for e in n['edges'] if e['kind'] in ('use','gesture')}
+                        available=[o for o in candidates if o['id'] in prior] or [o for o in candidates if o['type']=='board']
+                        if available:
+                            obj=available[(ei+gi)%len(available)]; oid=obj['id']; original_edge=prior.get(oid,{'kind':'use'})
+                            action=original_edge['kind']; label=obj['label']
+                            prompt=('Practice the reviewed procedure at ' if action=='gesture' else 'Show the reviewed plan at ')+label.lower()+'.'
+                            outcome=venue+': '+label+' is ready for the adult to review.'
+                            review['edges'][0]['next']='remaster-action'
+                            review['edges'][0]['lesson']='Follow the adult’s practice instructions. '+prompt
+                            edge={'kind':action,'id':oid,'next':'remaster-review','label':label,'lesson':outcome}
+                            if action=='gesture':edge['n']=original_edge['n']
+                            nodes['remaster-action']={'prompt':prompt,'edges':[edge]}
+                            nodes['remaster-review']={'prompt':'Check the result with '+adult+'.','edges':[{'kind':'consult','id':'adult','next':'done','label':'Review with '+adult,'lesson':end}]}
+                            room['remaster']={'object':oid,'action':action,'outcome':outcome}
                 room['meta'][0]=venue;room['look'][3]=venue.upper();room['lesson']={'title':title,'theme':venue,'why':problem,'end':end}
                 room['story']=[title,problem,end,'Friendship note','Give the note to '+friend+'.','Invite without pressure.','activity'];room['charm']=title+' charm';room['education']['objective']=rid
-                room['crew']['jobs']=['Check '+new_names['record'].lower(),'Make participation welcoming'];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
+                room['crew']['jobs']=['Check '+new_names['record'].lower(),'Prepare '+venue.lower()];room['crew']['favor']=['friendship note','Listen and invite without food pressure.']
+                room['venueDesign']={'chapter':chapter,'episode':ei,'world':wi+1,'accent':color,'incident':problem,'title':title}
                 # Small but collision-aligned layout variation. Move whole supported fixture groups
                 # only if no overlaps and in bounds. Limit changes to safe interior circulation.
                 # A deterministic mirrored jitter on fixtures gives per-venue variation, while
                 # preserving the known architectural model (gym stays a gym, etc.).
                 for si,f in enumerate(room['shelves']):
-                    dx=(((wi*11+gi*7+ei*3+si*2)%5)-2)*4;dz=(((wi*5+gi*3+ei+si*3)%3)-1)*3
+                    dx=(((wi*11+gi*7+ei*3+si*2)%5)-2)*16;dz=(((wi*5+gi*3+ei+si*3)%3)-1)*10
                     old=(f['x'],f['z']); bx1,bx2=f['x']-f['w']/2+dx,f['x']+f['w']/2+dx;bz1,bz2=f['z']-f['d']/2+dz,f['z']+f['d']/2+dz
                     if bx1<25 or bx2>1250 or bz1<8 or bz2>392:continue
                     if any(b.get('ref')!=['shelf',si] and max(bx1,b['x1'])<min(bx2,b['x2'])+4 and max(bz1,b['z1'])<min(bz2,b['z2'])+4 for b in room['solids']):continue
@@ -225,6 +279,8 @@ def compile_worlds(pack):
                     for b in room['solids']:
                         if b.get('ref')==['shelf',si]:b['x1']+=dx;b['x2']+=dx;b['z1']+=dz;b['z2']+=dz
                 theme=copy.deepcopy(base['archetypes'][room['meta'][1]]);theme['theme']['name']=venue.upper();theme['theme']['trim']=color
+                # Material tones vary by chapter without changing the architectural family.
+                theme['theme']['trim']=[color,'#657f79','#927a66','#65778c','#8b747f'][gi]
                 for f in theme['wall']:
                     if f['kind']=='panel':f['title']=venue.upper();f['lines']=['Ask before acting','Everyone can join']
                 room['meta'][1]='theme-'+rid;pack['archetypes'][room['meta'][1]]=theme

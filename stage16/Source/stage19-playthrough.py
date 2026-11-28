@@ -13,7 +13,7 @@ INIT='''()=>{for(const k of ['localStorage','sessionStorage']){let m=new Map();O
 def run(spec):
  idx,variant=spec;l=PACK['levels'][idx];rid=l['id'];label=f'{idx+1:03}-{rid}-{variant}';errors=[];passed=[]
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);p=b.new_page(viewport={'width':1280,'height':720},reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(14000)
+  b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);vw,vh=map(int,os.getenv('AQ_PLAYTHROUGH_VIEWPORT','1280x720').split('x'));p=b.new_page(viewport={'width':vw,'height':vh},reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(14000)
   p.evaluate(INIT)
   def shot(suffix):
    
@@ -76,7 +76,13 @@ def run(spec):
    assert graph()['complete'],graph();shot('complete');p.locator('#aq-room-exit').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()');p.wait_for_timeout(180);assert p.evaluate('id=>ALLY_DEBUG.getWorld().state.done.has(id)',rid)
    walk(l['finishX'],40);p.wait_for_timeout(200)
    if not p.locator('[data-end-next]').is_visible():p.keyboard.press('KeyE');p.wait_for_timeout(120)
-   assert p.locator('[data-end-next]').is_visible(),st();assert st()['unlocked']>=min(300,idx+2),st();shot('end')
+   assert p.locator('[data-end-next]').is_visible(),st();assert st()['unlocked']>=min(300,idx+2),st()
+   if idx>=25:
+    story=p.locator('#overlay .panel .aq-story-end')
+    assert story.count()==1,(rid,'missing earned story takeaway')
+    assert 'Next:' not in story.inner_text(),(rid,'redundant next-level teaser')
+    assert not any(x.startswith('You helped the Ally Crew!') for x in p.locator('#overlay .panel p').all_inner_texts()),(rid,'duplicated lesson')
+   shot('end')
    if PACK['rooms'][rid]['education']['emergency']:
     assert 'no time score' in p.locator('.end-progress').inner_text().lower();assert 'Swift Ally' not in p.locator('.replay-badges').inner_text()
    if idx%25==24 and idx<299:
