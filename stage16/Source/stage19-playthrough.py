@@ -57,18 +57,30 @@ def run(spec):
      p.locator('#aq21-options [data-aq21-choice]:not([data-aq21-correct])').first.click()
      assert graph()['node']==prior,(rid,'wrong input bypassed game')
      assert 'not complete' in p.locator('#aq21-feedback').inner_text().lower()
+     # A canvas tap cannot supply the answer. Test this before choosing.
+     area=p.locator('#aq21-canvas').bounding_box()
+     if area:
+      p.mouse.click(area['x']+area['width']*.24,area['y']+area['height']*.53)
+      assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().step')==0
      for step in range(3):
       assert p.locator('#aq21-activity').is_visible(),(rid,'activity closed too early',step)
+      mode=p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().mode')
+      p.locator('#aq21-options [data-aq21-correct]').click()
+      if mode=='talk':continue
+      assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().armed'),(rid,'action not armed')
       if variant=='pointer':
-       mode=p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().mode')
        area=p.locator('#aq21-canvas').bounding_box()
-       if mode=='paint' and step==1:
-        x=area['x']+area['width']*.38;y=area['y']+area['height']*.57
-        p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+area['width']*.28,y-30,steps=8);p.mouse.up()
-       else:
-        x=area['x']+area['width']*(step+.5)/3
-        p.mouse.click(x,area['y']+area['height']*.55)
-      else:p.locator('#aq21-options [data-aq21-correct]').click()
+       def point(x,y):return (area['x']+area['width']*x/600,area['y']+area['height']*y/245)
+       x=[138,300,462][step]
+       if mode in ('layout','assemble','stage','toss'):
+        p.mouse.move(*point(300,213));p.mouse.down();p.mouse.move(*point(x,118 if mode=='toss' else 130),steps=8);p.mouse.up()
+       elif mode=='paint':
+        p.mouse.move(*point(225,115));p.mouse.down();p.mouse.move(*point(375,92),steps=8);p.mouse.up()
+       elif mode=='wash' and step==1:
+        p.mouse.move(*point(270,125));p.mouse.down();p.mouse.move(*point(330,120),steps=4);p.mouse.move(*point(274,135),steps=4);p.mouse.up()
+       else:p.mouse.click(*point(x,78 if mode=='route' and step==1 else 130))
+      else:p.locator('#aq21-perform').click()
+      if step<2:assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().step')==step+1,(rid,mode,step,p.locator('#aq21-feedback').inner_text())
      assert not p.locator('#aq21-activity').is_visible()
      assert graph()['node']!=prior,(rid,'activity did not apply required graph edge')
     if p.locator('#aq-label-detective').is_visible():

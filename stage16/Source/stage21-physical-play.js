@@ -67,7 +67,7 @@ if (compiledPack.worlds?.length===12) {
  '.aq21-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.aq21-options button{cursor:pointer;min-height:65px;border-radius:11px;border:2px solid #a1b4ad;background:#fffdf3;color:#25505b;padding:11px;font:700 14px/1.25 system-ui;box-shadow:0 3px 0 #b5c8bc}',
  '.aq21-options button:hover{background:#f0f7e9;border-color:#548783}.aq21-options button:focus-visible,#aq21-close:focus-visible{outline:3px solid #2b706a;outline-offset:2px}',
  '.aq21-feedback{min-height:24px;color:#536f68;font:600 13px/1.45 system-ui;margin:11px 0 0}',
- '@media(max-width:550px){#aq21-activity{width:calc(100vw - 14px);max-width:none;max-height:96dvh;border-radius:12px}.aq21-head{padding:11px 13px 7px}.aq21-head h2{font-size:22px}.aq21-art canvas{max-height:28vh}.aq21-panel{padding:12px 13px 14px}.aq21-options{grid-template-columns:1fr;gap:6px}.aq21-options button{min-height:46px;padding:8px 12px;font-size:13px}.aq21-task{font-size:16px;margin:5px 0 7px}.aq21-feedback{margin-top:6px;font-size:12px}}',
+ '@media(max-width:550px){#aq21-activity{width:calc(100vw - 14px);max-width:none;max-height:96dvh;border-radius:12px}.aq21-head{padding:11px 13px 7px}.aq21-head h2{font-size:22px}.aq21-art canvas{max-height:none}.aq21-panel{padding:12px 13px 14px}.aq21-options{grid-template-columns:1fr;gap:6px}.aq21-options button{min-height:46px;padding:8px 12px;font-size:13px}.aq21-task{font-size:16px;margin:5px 0 7px}.aq21-feedback{margin-top:6px;font-size:12px}}',
  '@media(max-height:480px) and (orientation:landscape){#aq21-activity{max-height:96dvh;width:min(94vw,860px)}.aq21-head{padding:7px 13px}.aq21-head h2{font-size:19px;margin:0}.aq21-head p{display:none}.aq21-art{display:none}.aq21-panel{padding:8px 13px}.aq21-options button{min-height:43px}.aq21-feedback{margin:4px 0}}',
  '@media(prefers-reduced-motion:reduce){#aq21-activity *{animation:none!important;transition:none!important}}'
  ].join('\n');document.head.append(CSS);
@@ -75,7 +75,8 @@ if (compiledPack.worlds?.length===12) {
  let running=null,lock=false;
  dlg.querySelector('#aq21-close').onclick=()=>{if(dlg.open)dlg.close()};
  dlg.addEventListener('cancel',()=>{running=null;lock=false});
- dlg.addEventListener('close',()=>{running=null;lock=false});
+ dlg.addEventListener('close',()=>{if(!dlg.open){running=null;lock=false;}});
+ dlg.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
  const shape=(x,y,w,h,color,r=5)=>{cx.fillStyle=color;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill()};
  const oval=(x,y,a,b,color)=>{cx.fillStyle=color;cx.beginPath();cx.ellipse(x,y,a,b,0,0,Math.PI*2);cx.fill()};
  const line=(x,y,X,Y,col,lw=2)=>{cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();cx.moveTo(x,y);cx.lineTo(X,Y);cx.stroke()};
@@ -181,35 +182,89 @@ if (compiledPack.worlds?.length===12) {
     else{oval(X,95,10,5,'#eee4cd');}
     words(i===0?'LEFT':i===1?'MIDDLE':'RIGHT',X,183,12);}
   }
+  physicalOverlay(a);
   const title=a.spec.scenes[Math.min(step,2)];
   dlg.querySelector('#aq21-scenelabel').textContent=(step+1)+' / 3 · '+title;
  }
- function paintModePointer(evt) {
-  if(!running||running.spec.mode!=='paint'||running.step!==1)return;
-  if(evt.type==='pointerdown'){running.strokeStart=[evt.clientX,evt.clientY];try{art.setPointerCapture(evt.pointerId)}catch{}return}
-  if(evt.type==='pointerup'&&running.strokeStart){
-   const [x,y]=running.strokeStart;running.strokeStart=null;
-   if(Math.hypot(evt.clientX-x,evt.clientY-y)>24){
-    running.ignoreFollowingClick=true;
-    choose(running.spec.steps[1][2],true);
-   }else feedback.textContent='Draw a longer stroke across the paper, or use the accessible Paint a stroke button.';
-  }
+
+ // Each scene uses a real, bounded action after a reasoned choice. Never
+ // infer a correct educational answer from a coordinate or an animation.
+ const drags=new Set(['layout','assemble','stage','toss']);
+ const centers={
+  layout:[138,300,462],assemble:[145,300,455],stage:[138,300,462],
+  toss:[146,300,454],inspect:[143,300,457],recipe:[139,300,461],
+  route:[144,300,456],wash:[138,300,462]
+ };
+ const point=e=>{const b=art.getBoundingClientRect();return {x:(e.clientX-b.left)*600/b.width,y:(e.clientY-b.top)*245/b.height}};
+ const at=(p,x,y,rx,ry)=>Math.abs(p.x-x)<=rx&&Math.abs(p.y-y)<=ry;
+ const target=a=>({x:(centers[a.spec.mode]||[138,300,462])[a.step],y:a.spec.mode==='route'?(a.step===1?78:127):a.spec.mode==='toss'?118:130});
+ function instruction(a){
+  const m=a.spec.mode;
+  if(drags.has(m))return m==='toss'?'Slide the ring from the tray onto the indicated peg.':'Carry the piece from the tray to the matching station.';
+  if(m==='paint')return 'Draw a stroke inside the paper.';
+  if(m==='wash'&&a.step===1)return 'Scrub back and forth across the hands.';
+  if(m==='wash')return a.step===0?'Tap the soap dispenser.':'Tap the running-water station.';
+  if(m==='route')return 'Tap the marked location on the map.';
+  return 'Tap the matching record or object.';
  }
- art.addEventListener('pointerdown',paintModePointer);art.addEventListener('pointerup',paintModePointer);
- art.addEventListener('pointercancel',()=>{if(running)running.strokeStart=null});
- art.addEventListener('click',evt=>{
-  if(!running)return;
-  // A completed drag generates a synthetic click on many browsers. It must not
-  // also trigger the *next* painting action or skip an educational step.
-  if(running.ignoreFollowingClick){running.ignoreFollowingClick=false;return;}
-  if(running.spec.mode==='paint'&&running.step===1)return;
-  const b=art.getBoundingClientRect(),x=(evt.clientX-b.left)/b.width*600;
-  // Targets on the illustrated table actually respond to pointer taps.
-  // Native button alternatives are always available below for keyboard users.
-  const n=x<225?0:x<375?1:2;
-  if(n!==running.step){feedback.textContent='Use the next physical station in the sequence, or choose an accessible action below.';return;}
-  choose(running.spec.steps[running.step][2],true);
- });
+ function physicalOverlay(a){
+  if(!a.armed||a.step>=3||a.spec.mode==='talk')return;
+  const m=a.spec.mode,q=target(a);
+  cx.save();
+  cx.strokeStyle='#356d63';cx.lineWidth=2.5;cx.setLineDash([5,4]);
+  if(m==='paint'){cx.strokeRect(179,60,244,105);}
+  else{cx.beginPath();cx.ellipse(q.x,q.y,59,48,0,0,Math.PI*2);cx.stroke();}
+  cx.setLineDash([]);
+  if(drags.has(m)){
+   shape(257,199,86,35,'#735b465d',7);shape(260,199,80,29,'#f8e6c3',6);
+   const p=a.gesture?.last||{x:300,y:213};
+   if(m==='toss'){
+    cx.lineWidth=8;cx.strokeStyle='#af7277';cx.beginPath();cx.ellipse(p.x,p.y,25,8,0,0,Math.PI*2);cx.stroke();
+   }else{
+    shape(p.x-18,p.y-12,36,24,'#83b5a5',4);line(p.x-11,p.y-5,p.x+11,p.y-5,'#f6f3d9',2);
+   }
+  }
+  if(a.gesture&&['paint','wash'].includes(m)&&a.gesture.points.length>1){
+   const g=a.gesture;cx.strokeStyle=m==='paint'?'#b77e99':'#f7fbf2';cx.lineWidth=m==='paint'?9:6;cx.lineCap='round';cx.lineJoin='round';
+   cx.beginPath();g.points.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();
+  }
+  cx.restore();
+ }
+ function pointerDown(e){
+  const a=running;if(!a||!a.armed||lock||e.button!==0||a.spec.mode==='talk')return;
+  const p=point(e),m=a.spec.mode,q=target(a);
+  const okay=drags.has(m)?at(p,300,213,45,22):m==='paint'?at(p,301,112,122,52):m==='wash'&&a.step===1?at(p,300,125,52,47):at(p,q.x,q.y,65,58);
+  if(!okay){feedback.textContent=instruction(a);return}
+  a.gesture={id:e.pointerId,start:p,last:p,points:[p],travel:0,valid:true};
+  try{art.setPointerCapture(e.pointerId)}catch{}
+  e.preventDefault();
+ }
+ function pointerMove(e){
+  const a=running,g=a?.gesture;if(!g||g.id!==e.pointerId)return;
+  const p=point(e),m=a.spec.mode;g.travel+=Math.hypot(p.x-g.last.x,p.y-g.last.y);g.last=p;
+  if(m==='paint'&&!at(p,301,112,122,52))g.valid=false;
+  if(m==='wash'&&a.step===1&&!at(p,300,125,58,53))g.valid=false;
+  if(g.points.length<240)g.points.push(p);
+  illustration();
+ }
+ function pointerUp(e){
+  const a=running,g=a?.gesture;if(!g||g.id!==e.pointerId)return;
+  const p=point(e),m=a.spec.mode,q=target(a);
+  g.travel+=Math.hypot(p.x-g.last.x,p.y-g.last.y);
+  const good=drags.has(m)?g.travel>35&&at(p,q.x,q.y,59,52):
+   m==='paint'?g.valid&&at(p,301,112,122,52)&&g.travel>=40:
+   m==='wash'&&a.step===1?g.valid&&at(p,300,125,58,53)&&g.travel>=65:
+   at(p,q.x,q.y,65,58)&&g.travel<45;
+  a.gesture=null;
+  if(!good){illustration();feedback.textContent='Try again. '+instruction(a);return;}
+  finishAction();
+ }
+ art.addEventListener('pointerdown',pointerDown);
+ art.addEventListener('pointermove',pointerMove);
+ art.addEventListener('pointerup',pointerUp);
+ art.addEventListener('pointercancel',()=>{if(running){running.gesture=null;illustration()}});
+ // No click listener: the pointerup action is applied exactly once, including
+ // touch and painting. Native buttons provide the equivalent non-drag route.
  function render() {
   if(!running)return;
   const a=running,s=a.spec,task=s.steps[a.step];
@@ -220,19 +275,28 @@ if (compiledPack.worlds?.length===12) {
   dlg.querySelector('#aq21-task').textContent=task[0];
   options.replaceChildren();
   task[1].forEach((label,i)=>{const b=btn(label,'aq21-choice');b.dataset.aq21Choice=String(i);
-   if(i===task[2])b.dataset.aq21Correct='yes';
+   if(i===task[2]&&window.__ALLY_ENABLE_QA===true)b.dataset.aq21Correct='yes';
    b.onclick=()=>choose(i,false);options.append(b);});
-  feedback.textContent=s.mode==='paint'&&a.step===1?'Draw across the paper with your pointer, or choose Paint another stroke.':
-    s.mode==='toss'?'Tap the illustrated practice pegs or select the appropriate peg below.':
-    s.mode==='route'?'Connect the illustrated locations or choose the next place below.':
-    'Interact with the physical task; the adult still checks the final result.';
+  feedback.textContent='Choose the action first. Then use the scene or the accessible action control.';
   illustration();
   options.querySelector('button')?.focus({preventScroll:true});
  }
  function choose(index,fromCanvas) {
-  const a=running;if(!a||lock)return;
+  const a=running;if(!a||lock||a.armed)return;
   const task=a.spec.steps[a.step],answer=task[2];
   if(index!==answer){feedback.textContent='That would not complete this part of the practice. Look at the current objective and try another option.';return;}
+  if(a.spec.mode==='talk'){finishAction();return;}
+  a.armed=true;a.gesture=null;
+  dlg.querySelector('#aq21-task').textContent=instruction(a);
+  options.replaceChildren();
+  const perform=btn('Perform this action','aq21-choice');perform.id='aq21-perform';perform.onclick=finishAction;options.append(perform);
+  const change=btn('Choose again','aq21-choice');change.onclick=()=>{a.armed=false;render()};options.append(change);
+  feedback.textContent='Your plan is ready. '+instruction(a)+' Or select Perform this action.';
+  illustration();perform.focus({preventScroll:true});
+ }
+ function finishAction(){
+  const a=running;if(!a||lock||(!a.armed&&a.spec.mode!=='talk'))return;
+  a.armed=false;a.gesture=null;
   a.step++;illustration();
   if(a.step>=3){
    lock=true;
@@ -257,7 +321,7 @@ if (compiledPack.worlds?.length===12) {
  function open(r,object){
   const worldIndex=Number(r.task.id.slice(1,3)),spec=ACTS[worldIndex];
   if(!spec)return false;
-  running={id:r.task.id,object,world:worldIndex,spec,step:0,strokeStart:null,ignoreFollowingClick:false};lock=false;
+  running={id:r.task.id,object,world:worldIndex,spec,step:0,armed:false,gesture:null};lock=false;
   render();dlg.showModal();dlg.querySelector('#aq21-close').focus({preventScroll:true});return true;
  }
  const underlying21=roomUse;
@@ -275,7 +339,7 @@ if (compiledPack.worlds?.length===12) {
  leaveRoom=function(...args){if(dlg.open)dlg.close();return oldLeave21(...args)};
  if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE21_MECHANICS_QA={
   available:()=>Object.keys(ACTS).length,
-  current:()=>running&&({id:running.id,mode:running.spec.mode,step:running.step}),
+  current:()=>running&&({id:running.id,mode:running.spec.mode,step:running.step,armed:running.armed}),
   active:()=>dlg.open,
   completed:()=>!!room?.aq21Completed
  };
