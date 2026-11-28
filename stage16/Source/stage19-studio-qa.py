@@ -10,14 +10,14 @@ with sync_playwright() as pw:
   i=next(i for i,l in enumerate(pack['levels']) if l['id']==rid);p.evaluate('n=>ALLY_DEBUG.startLevel(n)',i);p.wait_for_timeout(350);p.evaluate('''id=>{const w=ALLY_DEBUG.getWorld(),t=w.tasks.find(t=>t.id===id);for(const q of w.tasks)if(q.x<t.x)w.state.done.add(q.id);ALLY_DEBUG.forcePosition(t.x-40,567);ALLY_DEBUG.frame(0)}''',rid);p.wait_for_timeout(250);d=p.evaluate('id=>ALLY_ROOM_QA.door(id)',rid);p.mouse.click(d['x'],d['y']);p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()');p.wait_for_timeout(200)
  def act(o):p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{o}"]').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving');p.wait_for_timeout(100)
  for rid,n in [('recipe-revision','snack'),('bakery-order','recipe'),('market-stall','market')]:
-  enter(rid);act('adult');act('label');p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.refReady');shot(n+'-front');p.locator('[data-side=back]').click();shot(n+'-label');print(p.locator('.aqd-stage').evaluate('(e)=>Array.from(e.children).map(x=>[x.tagName,x.className,x.getAttribute("style")])'))
+  enter(rid);act('adult');act('label');p.wait_for_function('()=>document.querySelector(".kid-body")!==null');shot(n+'-front');p.locator('[data-side=back]').click();shot(n+'-label');print(p.locator('.kid-body').evaluate('(e)=>Array.from(e.children).map(x=>[x.tagName,x.className,x.getAttribute("style")])'))
   for w,h in [(390,844),(320,568),(844,390)]:
    p.set_viewport_size({'width':w,'height':h});shot(n+f'-{w}x{h}');foot=p.locator('#aqd-next').bounding_box();assert foot and foot['y']>=0 and foot['y']+foot['height']<=h+1,(n,w,h,foot)
   p.set_viewport_size({'width':390,'height':844});c=p.evaluate('ALLY_ROOM_QA.labelCase()');before=p.evaluate('ALLY_ROOM_QA.graph().node');p.keyboard.press('Escape');assert p.evaluate('ALLY_ROOM_QA.graph().node')==before;act('label');p.locator('[data-side=back]').click();
   for i,x in enumerate(c['products']):
    if i:p.locator('[data-receipt='+x['id']+']').click();p.locator('[data-side=back]').click()
-   p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.studioReady')
-   assert p.locator('.aqd-work').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+   p.wait_for_function('()=>document.querySelector(".kid-body")!==null')
+   assert p.locator('.kid-body').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
    if x['id'] in ['plain','cheese','garden','salt','chili','nut','rice','berry','batch']:
     im=p.locator('[data-asset-kind=retail-reference]');assert im.count()==1 and im.evaluate('(e)=>e.complete&&e.naturalWidth>0');p.locator('.aq-photo-zoom').click();assert p.locator('.aq19-product-art').get_attribute('data-zoom')=='true';p.locator('.aq-photo-zoom').click()
    else:assert p.locator('[data-asset-kind=retail-reference]').count()==0
