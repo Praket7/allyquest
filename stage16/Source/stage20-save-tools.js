@@ -38,6 +38,7 @@ if(compiledPack.worlds?.length===12){
    }
    completed[level.id]=record;count++;
   }
+  if(Object.keys(stored).some(id=>stored[id]?.complete===true&&!Object.hasOwn(completed,id)))throw Error('The backup contains completed adventures outside the earned route.');
   const selected=validHeroes20.has(data.progress.selected)?data.progress.selected:'ethan';
   const totalStars=Object.values(completed).reduce((n,x)=>n+x.stars,0);
   const unlocked=Math.min(LEVELS.length,count+1);
@@ -75,11 +76,17 @@ if(compiledPack.worlds?.length===12){
     buttons.replaceChildren(confirmButton,cancelButton);confirmButton.focus();
     cancelButton.onclick=()=>{buttons.replaceChildren(exportButton,importButton);input.value='';status.textContent='Restore cancelled.';importButton.focus();};
     confirmButton.onclick=()=>{
+     let previousSave,previousPrefs,changed=false;
      try{
-      localStorage.setItem(savedKey20,JSON.stringify(candidate.restored));
+      previousSave=localStorage.getItem(savedKey20);previousPrefs=localStorage.getItem(prefsKey20);
       if(candidate.prefs)localStorage.setItem(prefsKey20,JSON.stringify(candidate.prefs));
+      changed=true;
+      localStorage.setItem(savedKey20,JSON.stringify(candidate.restored));
       location.reload();
-     }catch{status.textContent='Could not restore. This browser may have blocked local storage.';}
+     }catch{
+      if(changed){try{for(const [k,v] of [[savedKey20,previousSave],[prefsKey20,previousPrefs]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}}catch{}}
+      status.textContent='Could not restore. Check browser storage and try again.';
+     }
     };
    }catch(error){input.value='';status.textContent=error.message||'Backup could not be read.';importButton.focus();}
   };
