@@ -46,6 +46,9 @@ jobs:
       - name: Play all eleven flagship episodes through real movement and room interactions
         run: |
           AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage20/flagship python stage19-playthrough.py 26 51 76 101 126 151 176 201 226 251 276 --modes pointer --workers 2
+      - name: Complete three portrait-phone flagship adventures using accessible real-object controls
+        run: |
+          AQ_PLAYTHROUGH_VIEWPORT=390x844 AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage20/phone-gameplay python stage19-playthrough.py 26 101 251 --modes access --workers 1
       - name: Verify full-bleed playable rooms on 15 portrait and landscape profiles
         run: python stage20-mobile-room-qa.py
       - name: Build inspected flagship screenshot evidence
