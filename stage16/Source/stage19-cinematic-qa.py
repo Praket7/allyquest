@@ -21,8 +21,8 @@ with sync_playwright() as pw:
  def act(o):
   p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{o}"]').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving');p.wait_for_timeout(130)
  def inspect(rid,prefix):
-  enter(rid);act('adult');act('label');assert p.locator('#aq-label-detective').is_visible();p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.cinReady==="true"');shot(prefix+'-front');p.locator('[data-side=back]').click();p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.cinReady==="true"');shot(prefix+'-ingredients');assert p.locator('.cin-food-art').count()==1;assert p.locator('[data-clue]').count()>0
-  p.locator('[data-cin-receipt]').click();assert p.locator('.aqd-receipt').is_visible();shot(prefix+'-receipt');p.locator('[data-cin-receipt]').click()
+  enter(rid);act('adult');act('label');assert p.locator('#aq-label-detective').is_visible();p.wait_for_function('()=>document.querySelector(".kid-body")!==null');shot(prefix+'-front');p.locator('[data-side=back]').click();p.wait_for_function('()=>document.querySelector(".kid-body")!==null');shot(prefix+'-ingredients');assert p.locator('.kid-photo img').count()==1;assert p.locator('[data-clue]').count()>0
+  assert p.locator('.kid-items [data-receipt]').count()>1;shot(prefix+'-items')
   for w,h in [(320,568),(390,844),(844,390),(1440,810)]:
    p.set_viewport_size({'width':w,'height':h});p.wait_for_timeout(150);box=p.locator('#aq-label-detective').bounding_box();foot=p.locator('#aqd-next').bounding_box();assert box['width']<=w+1 and box['height']<=h+1,(w,h,box);assert foot['y']>=0 and foot['y']+foot['height']<=h+1,(w,h,foot);shot(prefix+f'-{w}x{h}')
   before=p.evaluate('ALLY_ROOM_QA.graph().node');p.keyboard.press('Escape');assert not p.locator('#aq-label-detective').is_visible();assert p.evaluate('ALLY_ROOM_QA.graph().node')==before;passed.append(rid+' source-backed inspection and cancellation; four sizes');p.locator('#aq-room-exit').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()');p.wait_for_timeout(350)

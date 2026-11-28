@@ -33,12 +33,12 @@ with sync_playwright() as pw:
   p.locator('#aq17-objects').click();p.locator('[data-aq17-object="'+o+'"]').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving');p.wait_for_timeout(100)
  act('adult');act('label')
  assert p.locator('#aq-label-detective').is_visible()
- p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.premiumMode==="front"')
+ p.wait_for_function('()=>document.querySelector(".kid-body")?.dataset.side==="front"')
  assert p.locator('.aq19-product-art').count()==1
  p.screenshot(path=str(Q/'label-premium-front.png'))
  p.locator('[data-side=back]').click()
- p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.premiumMode==="label"')
- assert p.locator('.aq19-product-art').count()==1 and p.locator('.aqd-print').count()==1
+ p.wait_for_function('()=>document.querySelector(".kid-body")?.dataset.side==="back"')
+ assert p.locator('.aq19-product-art').count()==1 and p.locator('.kid-clues').count()>0
  p.screenshot(path=str(Q/'label-premium-ingredients.png'))
  passed.append('Product illustration and ingredient panel visible side-by-side after inspection')
  for w,h in [(320,568),(390,844),(844,390),(1280,720)]:

@@ -12,15 +12,15 @@ with sync_playwright() as pw:
  def act(o):
   p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{o}"]').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving');p.wait_for_timeout(100)
  for rid,n in [('recipe-revision','snack'),('bakery-order','recipe'),('market-stall','market')]:
-  enter(rid);act('adult');act('label');p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.studioReady');shot(n+'-front');p.locator('[data-side=back]').click();shot(n+'-label');print(p.locator('.aqd-stage').evaluate('(e)=>Array.from(e.children).map(x=>[x.tagName,x.className,x.innerText?.slice(0,100)])'),flush=True)
+  enter(rid);act('adult');act('label');p.wait_for_function('()=>document.querySelector(".kid-body")!==null');shot(n+'-front');p.locator('[data-side=back]').click();shot(n+'-label');print(p.locator('.kid-body').evaluate('(e)=>Array.from(e.children).map(x=>[x.tagName,x.className,x.innerText?.slice(0,100)])'),flush=True)
   for w,h in [(390,844),(320,568),(844,390)]:
    p.set_viewport_size({'width':w,'height':h});shot(n+f'-{w}x{h}');foot=p.locator('#aqd-next').bounding_box();assert foot and foot['y']>=0 and foot['y']+foot['height']<=h+1,(n,w,h,foot)
   p.set_viewport_size({'width':390,'height':844});c=p.evaluate('ALLY_ROOM_QA.labelCase()');before=p.evaluate('ALLY_ROOM_QA.graph().node');p.keyboard.press('Escape');assert p.evaluate('ALLY_ROOM_QA.graph().node')==before;act('label');p.locator('[data-side=back]').click()
   for i,x in enumerate(c['products']):
    if i:p.locator('[data-receipt='+x['id']+']').click();p.locator('[data-side=back]').click()
-   p.wait_for_function('()=>document.querySelector(".aqd-stage")?.dataset.refineReady')
-   assert p.locator('.aqd-work').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
-   assert p.locator('[data-receipt] .aq-slot').first.is_visible()
+   p.wait_for_function('()=>document.querySelector(".kid-body")!==null')
+   assert p.locator('.kid-body').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
+   assert p.locator('[data-receipt]').first.is_visible()
    if p.locator('.aq-photo-zoom').count():
     p.locator('.aq-photo-zoom').click();assert p.locator('.aq19-product-art').get_attribute('data-zoom')=='true';shot(n+'-'+x['id']+'-zoom');p.keyboard.press('Escape');assert p.locator('#aq-label-detective').is_visible();assert p.locator('.aq19-product-art').get_attribute('data-zoom')=='false'
    shot(n+'-'+x['id']+'-mobile')
