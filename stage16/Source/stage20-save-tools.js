@@ -39,7 +39,7 @@ if(compiledPack.worlds?.length===12){
   priorSettings20(...args);
   const panel=$('#overlay .panel');if(!panel||panel.querySelector('.aq20-save'))return;
   const section=el('section','aq20-save');section.setAttribute('aria-label','Save backup and recovery');
-  section.innerHTML='<h3>Keep your progress</h3><p>Save a copy to this device or restore one later. No account or upload is needed. Restoring replaces the current progress on this device.</p><div class="aq20-save-actions"><button type="button" data-aq20-export>Back up progress</button><button type="button" data-aq20-import>Restore backup</button></div><input data-aq20-file type="file" accept="application/json,.json" aria-label="Choose Ally Quest backup"><p class="aq20-save-status" role="status" aria-live="polite"></p>';
+  section.innerHTML='<h3>Keep your progress</h3><p>Save a copy to this device or restore one later. No account or upload is needed. Restoring replaces the current progress on this device.</p><div class="aq20-save-actions"><button type="button" data-aq20-export>Back up progress</button><button type="button" data-aq20-import>Restore backup</button></div><input hidden data-aq20-file type="file" accept="application/json,.json" aria-label="Choose Ally Quest backup"><p class="aq20-save-status" role="status" aria-live="polite"></p>';
   panel.querySelector('.panel-buttons')?.before(section);
   const status=section.querySelector('.aq20-save-status');
   const buttons=section.querySelector('.aq20-save-actions');
@@ -59,8 +59,8 @@ if(compiledPack.worlds?.length===12){
     const confirmButton=el('button','','Confirm restore'),cancelButton=el('button','','Cancel');
     confirmButton.type=cancelButton.type='button';
     status.textContent='Restore '+candidate.count+' completed adventures? Current progress will be replaced.';
-    buttons.replaceChildren(confirmButton,cancelButton);
-    cancelButton.onclick=()=>{buttons.replaceChildren(exportButton,importButton);input.value='';status.textContent='Restore cancelled.';};
+    buttons.replaceChildren(confirmButton,cancelButton);confirmButton.focus();
+    cancelButton.onclick=()=>{buttons.replaceChildren(exportButton,importButton);input.value='';status.textContent='Restore cancelled.';importButton.focus();};
     confirmButton.onclick=()=>{
      try{
       localStorage.setItem(savedKey20,JSON.stringify(candidate.restored));
@@ -68,7 +68,7 @@ if(compiledPack.worlds?.length===12){
       location.reload();
      }catch{status.textContent='Could not restore. This browser may have blocked local storage.';}
     };
-   }catch(error){input.value='';status.textContent=error.message||'Backup could not be read.';}
+   }catch(error){input.value='';status.textContent=error.message||'Backup could not be read.';importButton.focus();}
   };
  };
 }
