@@ -35,6 +35,6 @@ for(const [index,level] of pack.levels.entries()){
  }
 }
 assert.equal(scenes,275);assert.equal(flagships,11);
-assert(remasters>=40,'The campaign-wide remaster did not reach enough venues');
-assert(emergencies>0);
+assert.equal(remasters,254,'Unexpected number of non-emergency remastered rooms');
+assert.equal(emergencies,10,'Immediate emergency response scenarios must remain exempt');
 console.log(JSON.stringify({scenes,flagships,remasters,emergencies,physicalGestureRemasters:gestures,originalWelcomeStreetUnchanged:true},null,2));
