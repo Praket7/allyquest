@@ -245,9 +245,9 @@ def compile_worlds(pack):
                         # Prefer an object already used by the original graph, so
                         # its physical interaction and accessibility route exist.
                         prior={e['id']:e for n in nodes.values() for e in n['edges'] if e['kind'] in ('use','gesture')}
-                        available=[o for o in candidates if o['id'] in prior]
+                        available=[o for o in candidates if o['id'] in prior] or [o for o in candidates if o['type']=='board']
                         if available:
-                            obj=available[(ei+gi)%len(available)]; oid=obj['id']; original_edge=prior[oid]
+                            obj=available[(ei+gi)%len(available)]; oid=obj['id']; original_edge=prior.get(oid,{'kind':'use'})
                             action=original_edge['kind']; label=obj['label']
                             prompt=('Practice the reviewed procedure at ' if action=='gesture' else 'Show the reviewed plan at ')+label.lower()+'.'
                             outcome=venue+': '+label+' is ready for the adult to review.'
