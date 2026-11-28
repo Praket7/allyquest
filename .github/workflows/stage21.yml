@@ -39,6 +39,10 @@ jobs:
       - name: Verify owner-reported startup, door exit, identity, guide and investigation defects
         run: |
           python stage21-usability-qa.py
+      - name: Verify continuous native gameplay, room reentry, input cancellation and save recovery
+        run: |
+          echo "AQ_CHROMIUM=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" >> "$GITHUB_ENV"
+          AQ_CHROMIUM=$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()') python stage22-continuous-qa.py
       - name: Complete all eleven world activities with physical pointer interaction
         run: |
           AQ_CAPTURE=sample AQ_STAGE19_QA=qa-stage21/desktop python stage19-playthrough.py 26 51 76 101 126 151 176 201 226 251 276 --modes pointer --workers 2
@@ -54,5 +58,6 @@ jobs:
           path: |
             stage16/Source/qa-stage21/
             stage16/Source/qa-stage21-usability/
+            stage16/Source/qa-stage22/
             stage16/Ally_Quest_300.html
           retention-days: 14

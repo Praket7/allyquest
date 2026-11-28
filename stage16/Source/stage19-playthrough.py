@@ -5,27 +5,48 @@ CI shards by world; optional --world N or explicit one-based level numbers.
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import nullcontext
 import os,json,time,traceback,sys,argparse,hashlib
 P=Path(__file__).resolve().parent
 H=Path(os.getenv('AQ_STAGE19_HTML',str(P/'Ally_Quest_Stage19.html' if (P/'Ally_Quest_Stage19.html').exists() else P.parent/'Ally_Quest_300.html')))
 PACK=json.loads(Path(os.getenv('AQ_STAGE19_PACK',str(P/'ally-quest-300.json'))).read_text());Q=Path(os.getenv('AQ_STAGE19_QA',str(P/'qa-stage19')));Q.mkdir(parents=True,exist_ok=True)
 INIT='''()=>{for(const k of ['localStorage','sessionStorage']){let m=new Map();Object.defineProperty(window,k,{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}})}window.__ALLY_ENABLE_QA=true;localStorage.setItem('allyquest.five.preferences.v1',JSON.stringify({mute:true,reducedMotion:true}));}'''
-def run(spec):
+def run(spec,shared=None):
  idx,variant=spec;l=PACK['levels'][idx];rid=l['id'];label=f'{idx+1:03}-{rid}-{variant}';errors=[];passed=[]
- with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);vw,vh=map(int,os.getenv('AQ_PLAYTHROUGH_VIEWPORT','1280x720').split('x'));p=b.new_page(viewport={'width':vw,'height':vh},reduced_motion='reduce');p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(14000)
-  p.evaluate(INIT)
+ with (nullcontext(None) if shared else sync_playwright()) as pw:
+  if shared:b,p=shared
+  else:
+   b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);vw,vh=map(int,os.getenv('AQ_PLAYTHROUGH_VIEWPORT','1280x720').split('x'));p=b.new_page(viewport={'width':vw,'height':vh},reduced_motion='reduce');p.evaluate(INIT)
+  onerror=lambda e:errors.append(str(e));p.on('pageerror',onerror);p.set_default_timeout(14000)
   def shot(suffix):
    
    if suffix=='FAIL' or os.getenv('AQ_CAPTURE','1')=='1' or (os.getenv('AQ_CAPTURE')=='sample' and (idx%25==0 or idx%25==24)):p.screenshot(path=str(Q/(label+'-'+suffix+'.png')))
   try:
-   p.set_content(H.read_text(),wait_until='load',timeout=60000)
-   # Each isolated run receives the completion records that a player would have
-   # earned before reaching this adventure. Never complete the adventure under test.
-   p.evaluate('i=>ALLY_JOURNEY_QA.seedBoundary(i)',idx)
-   p.evaluate('n=>ALLY_DEBUG.startLevel(n)',idx);p.wait_for_timeout(220)
+   if not shared:
+    p.set_content(H.read_text(),wait_until='load',timeout=60000)
+    # Seed only isolated route fixtures, never the shared continuous session.
+    p.evaluate('i=>ALLY_JOURNEY_QA.seedBoundary(i)',idx)
+    p.evaluate('n=>ALLY_DEBUG.startLevel(n)',idx)
+   p.wait_for_timeout(220)
+   assert p.evaluate('ALLY_DEBUG.getState().level')==idx
    def st():return p.evaluate('ALLY_DEBUG.getState()')
    def walk(target,tol=27):
+    if shared:
+     # Drive the actual game with keyboard input and the browser's normal
+     # requestAnimationFrame loop. Read QA position only to navigate.
+     key=None
+     try:
+      for _ in range(450):
+       state=st();d=target-state['x']
+       if abs(d)<tol or state['paused']:return
+       want='ArrowRight' if d>0 else 'ArrowLeft'
+       if want!=key:
+        if key:p.keyboard.up(key)
+        p.keyboard.down(want);key=want
+       p.wait_for_timeout(45 if abs(d)<100 else 95)
+      raise AssertionError(('continuous walk timeout',target,st()))
+     finally:
+      if key:p.keyboard.up(key)
     # The stock fixed-step physics is driven by input at a bounded step, not by
     # changing the player position. Normal room input remains browser-driven.
     p.evaluate('ALLY_DEBUG.manual(true)')
@@ -44,6 +65,15 @@ def run(spec):
    walk(l['tasks'][1]['x']-20);p.wait_for_timeout(140);shot('outside');p.keyboard.press('KeyE');p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()');p.wait_for_timeout(280)
    assert p.evaluate('ALLY_ROOM_QA.state().hero')==st()['selected'];arch=p.evaluate('ALLY_ROOM_QA.architecture()');assert arch and arch['fixtureCount']>0,(rid,arch);shot('room')
    def graph():return p.evaluate('ALLY_ROOM_QA.graph()')
+   if shared:
+    # Pointer-down and cancellation are not a completed interaction.
+    old=graph()['node'];q=p.evaluate('ALLY_ROOM_QA.point("adult")');assert q
+    p.mouse.move(q['x'],q['y']);p.mouse.down();p.wait_for_timeout(160)
+    assert graph()['node']==old and not p.evaluate('ALLY_STAGE22_QA.input().moving')
+    p.locator('#aq-room-canvas').dispatch_event('pointercancel',{'pointerId':1,'pointerType':'mouse','isPrimary':True});p.mouse.up();p.wait_for_timeout(140)
+    assert graph()['node']==old and not p.evaluate('ALLY_STAGE22_QA.input().moving')
+    p.keyboard.down('ArrowRight');p.wait_for_timeout(70);p.evaluate('window.dispatchEvent(new Event("blur"))');p.keyboard.up('ArrowRight')
+    assert p.evaluate('ALLY_STAGE22_QA.input().keys')==0
    def click(obj):
     if variant=='pointer':
      q=p.evaluate('i=>ALLY_ROOM_QA.point(i)',obj);assert q,(obj,graph());p.mouse.click(q['x'],q['y'])
@@ -54,6 +84,20 @@ def run(spec):
      assert graph()['edges'][0]['id']==obj,(rid,'unexpected activity target')
      assert p.locator('#aq21-options [data-aq21-choice]').count()==3
      shot('physical')
+     if shared:
+      # The modal owns E, directional input and Escape. Escape cancels the
+      # practice only; the room, graph and player position must survive.
+      pos=p.evaluate('ALLY_STAGE22_QA.position()')
+      p.keyboard.press('KeyE');p.keyboard.press('ArrowRight')
+      assert p.locator('#aq21-activity').is_visible() and graph()['node']==prior
+      assert p.evaluate('ALLY_STAGE22_QA.position()')==pos
+      p.keyboard.press('Escape')
+      assert not p.locator('#aq21-activity').is_visible()
+      assert p.evaluate('ALLY_ROOM_QA.graph().node')==prior
+      assert p.evaluate('ALLY_STAGE22_QA.position()')==pos
+      p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{obj}"]').click()
+      p.wait_for_function('()=>document.querySelector("#aq21-activity").open')
+      shot('physical-reopened')
      p.locator('#aq21-options [data-aq21-choice]:not([data-aq21-correct])').first.click()
      assert graph()['node']==prior,(rid,'wrong input bypassed game')
      assert 'not complete' in p.locator('#aq21-feedback').inner_text().lower()
@@ -112,6 +156,15 @@ def run(spec):
     else:click(oid)
     assert graph()['node']==e['next'],(rid,e,graph(),p.evaluate('ALLY_ROOM_QA.state()'))
     assert p.evaluate('ALLY_ROOM_QA.spatial().valid'),(rid,'invalid navigation')
+    if shared and j==0 and not graph()['complete']:
+     saved=graph()['node'];hero=p.evaluate('ALLY_ROOM_QA.state().hero')
+     expected=p.evaluate('ALLY_STAGE21_FIX_QA.returnPosition()')
+     p.locator('#aq-room-exit').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()');p.wait_for_timeout(200)
+     assert abs(st()['x']-expected['x'])<3,(st(),expected)
+     shot('exit-midroom')
+     p.keyboard.press('KeyE');p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()');p.wait_for_timeout(220)
+     assert graph()['node']==saved and p.evaluate('ALLY_ROOM_QA.state().hero')==hero
+     shot('reentered')
    assert graph()['complete'],graph();shot('complete');p.locator('#aq-room-exit').click();p.wait_for_function('()=>!ALLY_ROOM_QA.state()');p.wait_for_timeout(180);assert p.evaluate('id=>ALLY_DEBUG.getWorld().state.done.has(id)',rid)
    walk(l['finishX'],40);p.wait_for_timeout(200)
    if not p.locator('[data-end-next]').is_visible():p.keyboard.press('KeyE');p.wait_for_timeout(120)
@@ -129,7 +182,9 @@ def run(spec):
     assert p.locator('[data-adventure19]').first.locator('button').is_enabled();shot('next-world')
    passed.append(label)
   except Exception as e:errors.append(repr(e));traceback.print_exc();shot('FAIL')
-  finally:b.close()
+  finally:
+   p.remove_listener('pageerror',onerror)
+   if not shared:b.close()
  print('PASS' if passed and not errors else 'FAIL',label,errors,flush=True)
  return {'level':idx+1,'id':rid,'variant':variant,'passed':passed,'errors':errors}
 if __name__=='__main__':
