@@ -113,6 +113,36 @@ if(compiledPack.worlds?.length===12){
   // Preserve the bounded 24-item AI history; do not forge interactions.
   p.history.push(p.intent);if(p.history.length>24)p.history.shift();
  };
+ // Gesture tasks are attached to architectural fixtures rather than carried
+ // items. Reflect the change on the actual sink/table surface after the player
+ // completes the required action. Existing collision footprints are untouched.
+ const fixture20=drawFixture;
+ drawFixture=function(f,t){
+  fixture20(f,t);
+  const flag=current(),r=room;
+  if(!flag||!r||!['flagship-review','done'].includes(r.trace?.graph?.node))return;
+  const object=roomObject(flag.object);
+  if(object?.surface!==f)return;
+  const X=sx(f.x,f.z),Y=sy(f.z)-fixtureHeight(f);
+  rx.save();
+  if(object.type==='sink'){
+   for(let j=0;j<6;j++){
+    const x=X-25+j*10,y=Y-7-(j%3)*7;
+    oval(x,y,2.5,3.3,'#a6dfe5');
+    stroke(x-3,y-5,x-1,y-10,'#e9f9f0',1.2);
+   }
+   box(X-26,Y-15,52,5,'#e9f1e2',2);
+  }else if(object.type==='table'){
+   // Completed, fictional non-food construction on the existing tabletop.
+   for(let j=0;j<3;j++){
+    const x=X-42+j*36;
+    box(x,Y-23,26,21,['#f2cd94','#b2ced8','#d6bbd0'][j],3);
+    stroke(x+5,Y-15,x+20,Y-15,'#66857f',1.5);
+    stroke(x+5,Y-10,x+18,Y-10,'#66857f',1);
+   }
+  }
+  rx.restore();
+ };
  const hud20=roomHUD;
  roomHUD=function(){
   hud20();if(!room||!current())return;
