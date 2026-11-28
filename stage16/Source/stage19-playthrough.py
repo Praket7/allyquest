@@ -76,7 +76,16 @@ def run(spec,shared=None):
     assert p.evaluate('ALLY_STAGE22_QA.input().keys')==0
    def click(obj):
     if variant=='pointer':
-     q=p.evaluate('i=>ALLY_ROOM_QA.point(i)',obj);assert q,(obj,graph());p.mouse.click(q['x'],q['y'])
+     q=p.evaluate('i=>ALLY_ROOM_QA.point(i)',obj);assert q,(obj,graph())
+     if graph()['node']=='flagship-review' and obj=='adult' and p.evaluate("typeof ALLY_STAGE22_QA!=='undefined'"):
+      # Reproduce a queued native close callback arriving during the next
+      # real mouse press. The input must remain owned by the room canvas.
+      p.mouse.move(q['x'],q['y']);p.mouse.down()
+      assert p.evaluate('ALLY_STAGE22_QA.input().pointer'),(rid,'room did not receive press')
+      p.locator('#aq21-activity').dispatch_event('close')
+      assert p.evaluate('ALLY_STAGE22_QA.input().pointer'),(rid,'late dialog close swallowed new press')
+      p.mouse.up()
+     else:p.mouse.click(q['x'],q['y'])
     else:p.locator('#aq17-objects').click();p.locator(f'[data-aq17-object="{obj}"]').click()
     p.wait_for_function('()=>!ALLY_ROOM_QA.state()?.moving',timeout=15000);p.wait_for_timeout(90)
     if p.locator('#aq21-activity').is_visible():

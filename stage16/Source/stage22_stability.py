@@ -30,7 +30,7 @@ def apply_stability(s):
   if(allowed?.kind==='move'&&src?.id===allowed.id&&dest?.id===allowed.to){
    if(room.carry===src.id)roomGo(dest);else{room.afterPick=dest;roomGo(src)}return;
   }
-  if(src&&dest?.id===src.id){roomGo(src);return}
+  // A stationary tap retains its initial target even if a moving sprite\n  // or its depth-sorted hit box changes before pointerup. A drag released\n  // outside its allowed destination is still cancelled.\n  if(src&&(dest?.id===src.id||(press.dist<12&&Math.hypot(p.x-press.start.x,p.y-press.start.y)<12))){roomGo(src);return}
   if(!src&&!dest&&press.dist<22){spatialWalkTo(p.x,unprojectZ(p.y));return}
   if(src&&step?.kind==='gesture'&&src.id===step.id&&nearSpatial(src)&&gestureAt(src,p)){roomUse(src);return}
   roomMessage('Action cancelled. Tap an object or try again.');
