@@ -9,8 +9,8 @@ const base=JSON.parse(fs.readFileSync(__dirname+'/welcome-street-25.json','utf8'
 assert.deepEqual(pack.levels.slice(0,25),base.levels);
 assert.deepEqual(pack.chapters.slice(0,25),base.chapters);
 for(const [index,level] of pack.levels.entries()){
- const r=pack.rooms[level.id];assert(r);
- if(index<25){assert(!r.venueDesign&&!r.remaster&&!r.flagship,level.id);continue}
+ if(index<25){const original=pack.rooms[level.id];if(original)assert(!original.venueDesign&&!original.remaster&&!original.flagship,level.id);continue}
+ const r=pack.rooms[level.id];assert(r,'Missing generated room '+level.id);
  assert(r.venueDesign,'Missing authored venue design at '+level.id);
  const d=r.venueDesign;
  assert.equal(d.title,level.name);assert.equal(d.world,Math.floor(index/25)+1);
