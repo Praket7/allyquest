@@ -84,11 +84,31 @@ if(compiledPack.worlds?.length===12){
   detail20(o);
   const r=room,flag=current();
   if(!r||!flag||o.id!==flag.object||!['flagship-review','done'].includes(r.trace?.graph?.node))return;
-  // A completed task changes its real physical object, not a dashboard card.
+  // The action visibly changes the object itself: a filled paper plan on
+  // the existing easel, or a reviewed notice on the actual workstation.
   rx.save();
-  rx.shadowColor='#7daf8b';rx.shadowBlur=6;
-  oval(24,-67,15,15,'#457c66');oval(24,-67,11,11,'#dff4d5');
-  stroke(18,-67,23,-62,'#356d58',3);stroke(23,-62,31,-73,'#356d58',3);
+  rx.shadowColor='#29453c44';rx.shadowBlur=6;
+  if(o.type==='board'){
+   const captions={'w02-01':'NON-FOOD CHOICES','w03-01':'HOLD FOR STAFF','w04-01':'RECIPE CHANGED',
+    'w07-01':'PAPER ART FOR ALL','w10-01':'LISTEN + REPORT','w12-01':'PLAN + REVIEW'};
+   box(-52,-120,104,80,'#fff9ec',3);
+   box(-46,-113,92,23,'#4f7a74',2);
+   words(captions[r.task.id]||'TEAM PLAN',0,-98,86,10,'#fff8e4');
+   for(let i=0;i<3;i++){
+    oval(-35,-78+i*17,5,5,['#6a987b','#8da6ab','#c2a677'][i]);
+    stroke(-25,-78+i*17,37,-78+i*17,'#8aa09a',2);
+    stroke(-25,-74+i*17,28,-74+i*17,'#b3b8a6',1);
+   }
+   oval(42,-111,2.5,2.5,'#cb9472');
+  }else if(o.type==='paper'){
+   box(-31,-56,62,36,'#e9f3df',3);box(-29,-54,58,12,'#477a6d',2);
+   words('MEET STAFF',0,-45,55,8,'#fff7e2');
+   stroke(-23,-34,23,-34,'#829d91',2);
+   stroke(-23,-26,15,-26,'#829d91',2);
+  }else{
+   oval(24,-67,15,15,'#457c66');oval(24,-67,11,11,'#dff4d5');
+   stroke(18,-67,23,-62,'#356d58',3);stroke(23,-62,31,-73,'#356d58',3);
+  }
   rx.restore();
  };
  // Existing bounded crew AI retains its independent routes and collision checks.
@@ -133,12 +153,24 @@ if(compiledPack.worlds?.length===12){
    }
    box(X-26,Y-15,52,5,'#e9f1e2',2);
   }else if(object.type==='table'){
-   // Completed, fictional non-food construction on the existing tabletop.
-   for(let j=0;j<3;j++){
-    const x=X-42+j*36;
-    box(x,Y-23,26,21,['#f2cd94','#b2ced8','#d6bbd0'][j],3);
-    stroke(x+5,Y-15,x+20,Y-15,'#66857f',1.5);
-    stroke(x+5,Y-10,x+18,Y-10,'#66857f',1);
+   if(r.task.id==='w11-01'){
+    // Three physical ring-toss pegs and rings on the already-collidable booth table.
+    for(let j=0;j<3;j++){
+     const x=X-39+j*38;
+     oval(x,Y-3,17,5,'#c39765');
+     stroke(x,Y-7,x,Y-35,'#936c51',5);
+     stroke(x-1,Y-36,x-1,Y-20,'#f7dfaa',1.5);
+     rx.save();rx.strokeStyle=['#b96567','#578f91','#b5915c'][j];rx.lineWidth=5;
+     rx.beginPath();rx.ellipse(x,Y-18,16,7,0,0,Math.PI*2);rx.stroke();rx.restore();
+    }
+   }else{
+    // A simple constructed paper model; never pretend craft food is safe.
+    for(let j=0;j<3;j++){
+     const x=X-42+j*36;
+     box(x,Y-23,26,21,['#f2cd94','#b2ced8','#d6bbd0'][j],3);
+     stroke(x+5,Y-15,x+20,Y-15,'#66857f',1.5);
+     stroke(x+5,Y-10,x+18,Y-10,'#66857f',1);
+    }
    }
   }
   rx.restore();
