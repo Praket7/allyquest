@@ -12,6 +12,7 @@ P=Path(__file__).resolve().parent
 HTML=Path(os.getenv("AQ_STAGE19_HTML",str(P.parent/"Ally_Quest_300.html"))).resolve()
 OUT=Path(os.getenv("AQ_STAGE20_OUT",str(P/"qa-stage20")))
 OUT.mkdir(parents=True,exist_ok=True)
+pack=json.loads((P/"ally-quest-300.json").read_text())
 results={"artifact_sha256":hashlib.sha256(HTML.read_bytes()).hexdigest(),"browser_checks":[],"failures":[],"limitations":["Headless browser emulation is not physical-device validation","Passing browser smoke tests are not WCAG, medical or educational approval"]}
 profiles=[("desktop",1280,720),("phone-portrait",390,844),("small-phone",320,568),("phone-landscape",844,390)]
 with sync_playwright() as pw:
@@ -43,6 +44,21 @@ with sync_playwright() as pw:
      assert not errors,errors
      assert not requests,requests
      page.screenshot(path=str(OUT/f"{browser_name}-{profile}-start.png"))
+     if profile=="desktop":
+      # A forged numeric counter must never unlock a world.
+      page.evaluate("""()=>localStorage.setItem('allyquest.welcome.five.v1',JSON.stringify({unlocked:301,selected:'ari',completed:{}}))""")
+      page.reload(wait_until="load",timeout=60000)
+      assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==1,"forged unlock counter bypassed earned progression"
+      # Legitimately completed prior-world records migrate and survive reload.
+      valid={"unlocked":25,"selected":"ari","totalStars":125,"completed":{level["id"]:{"complete":True,"stars":5} for level in pack["levels"][:25]}}
+      page.evaluate("""v=>localStorage.setItem('allyquest.welcome.five.v1',JSON.stringify(v))""",valid)
+      page.reload(wait_until="load",timeout=60000)
+      assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26,"earned save migration failed"
+      page.locator("#home-play").click(timeout=10000)
+      assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Continue did not respect earned Maplewood progression"
+      page.screenshot(path=str(OUT/f"{browser_name}-desktop-restore.png"))
+     assert not errors,errors
+     assert not requests,requests
      check["status"]="pass"
     except Exception as exc:
      check["status"]="fail";check["error"]=str(exc)
