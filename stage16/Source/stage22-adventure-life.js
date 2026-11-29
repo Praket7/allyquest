@@ -168,13 +168,13 @@
  let musicBeat=0,lastScore=-1,audioNext=0,footDistance=0,lastFoot=null,lastFoleyAt=0,noise=null;
  const freq=n=>440*Math.pow(2,(n-69)/12);
  const audioOK=()=>!preferences.mute&&sounds?.state==='running'&&!document.hidden;
- function tone(n,len,gain,type='sine',when=0){
-  if(!audioOK())return;try{const t=sounds.currentTime+when,o=sounds.createOscillator(),g=sounds.createGain();o.type=type;o.frequency.value=freq(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(sounds.destination);o.start(t);o.stop(t+len+.02)}catch{}
+ function tone(n,len,gain,type='sine',when=0,channel='effects'){
+  const volume=channel==='music'?preferences.musicVolume:preferences.effectsVolume;if(!audioOK()||volume===0)return;gain*=Number.isFinite(volume)?volume/100:1;try{const t=sounds.currentTime+when,o=sounds.createOscillator(),g=sounds.createGain();o.type=type;o.frequency.value=freq(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(sounds.destination);o.start(t);o.stop(t+len+.02)}catch{}
  }
  function rustle(kind){
-  if(!audioOK()||performance.now()-lastFoleyAt<85)return;lastFoleyAt=performance.now();
+  if(!audioOK()||preferences.effectsVolume===0||performance.now()-lastFoleyAt<85)return;lastFoleyAt=performance.now();
   try{if(!noise){noise=sounds.createBuffer(1,Math.floor(sounds.sampleRate*.17),sounds.sampleRate);const a=noise.getChannelData(0);let seed=107;for(let i=0;i<a.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;a[i]=(seed/4294967296*2-1)*(1-i/a.length)}}
-   const t=sounds.currentTime,b=sounds.createBufferSource(),f=sounds.createBiquadFilter(),g=sounds.createGain();b.buffer=noise;f.type='lowpass';f.frequency.value=kind==='water'?2200:kind==='wood'?680:kind==='grass'?1200:420;g.gain.value=kind==='water'?.013:.011;b.connect(f).connect(g).connect(sounds.destination);b.start(t);b.stop(t+.16);
+   const t=sounds.currentTime,b=sounds.createBufferSource(),f=sounds.createBiquadFilter(),g=sounds.createGain();b.buffer=noise;f.type='lowpass';f.frequency.value=kind==='water'?2200:kind==='wood'?680:kind==='grass'?1200:420;g.gain.value=(kind==='water'?.013:.011)*(Number.isFinite(preferences.effectsVolume)?preferences.effectsVolume/100:1);b.connect(f).connect(g).connect(sounds.destination);b.start(t);b.stop(t+.16);
   }catch{}
  }
  function music22(t){
@@ -185,9 +185,9 @@
   const melody=scores[w],n=melody[musicBeat%melody.length],beat=musicBeat++;
   const speed=[.52,.46,.43,.58,.38,.49,.51,.44,.63,.59,.39,.51][w];
   audioNext=t+speed;
-  tone(n,speed*.85,.009,w===4||w===10?'triangle':'sine');
-  if(beat%2===0)tone(melody[0]-12+(beat%4?7:0),speed*1.55,.004,'triangle');
-  if(beat%4===2)tone(n+12,speed*.72,.0028);
+  tone(n,speed*.85,.009,w===4||w===10?'triangle':'sine',0,'music');
+  if(beat%2===0)tone(melody[0]-12+(beat%4?7:0),speed*1.55,.004,'triangle',0,'music');
+  if(beat%4===2)tone(n+12,speed*.72,.0028,'sine',0,'music');
  }
  playMusic=function(t){music22(t)};
  function foot22(){
@@ -214,6 +214,7 @@
  if(!Number.isInteger(saved.finish)||saved.finish<0||saved.finish>2)saved.finish=0;
  if(!Array.isArray(saved.placed))saved.placed=[];
  if(!Array.isArray(saved.projects))saved.projects=[];
+ document.addEventListener('aq23-club-restore',e=>{saved={...e.detail}});
  const activities=[
  {id:'build',name:'Build the model',min:0,description:'Carry three pieces to the workbench.',items:['Base','Support','Roof'],dest:[445,242]},
  {id:'delivery',name:'Sort deliveries',min:1,description:'Carry the matching crate to its shelf.',items:['Blue crate','Green crate','Gold crate'],dest:null},
@@ -326,10 +327,11 @@
   }
   showTargets();
  }
+ const aq23ClubBackdrop=document.createElement('canvas');aq23ClubBackdrop.width=cv.width;aq23ClubBackdrop.height=cv.height;const aq23ClubBG=aq23ClubBackdrop.getContext('2d');let aq23BackdropKey='';
  function drawClub(now){
   if(!visit)return;
   cc.setTransform(2,0,0,2,0,0);cc.clearRect(0,0,900,500);
-  const [wall,wood,trim]=colors[saved.finish];round(0,0,900,500,grad(0,500,wall,'#f3e8cb'),0);
+  const [wall,wood,trim]=colors[saved.finish];const cacheKey=JSON.stringify([saved.finish,selectedDecor().map(d=>d.i),earnedDecor().length]);if(cacheKey===aq23BackdropKey){cc.drawImage(aq23ClubBackdrop,0,0,900,500)}else{round(0,0,900,500,grad(0,500,wall,'#f3e8cb'),0);
   // Architectural room: timber beams, inset windows, garden beyond, oak
   // floor boards, soft shadows, bookshelves, workbench and a display alcove.
   round(0,0,900,19,trim,0);line(0,20,900,20,'#fdf0ce',2);
@@ -355,7 +357,8 @@
  for(const X of [265,635]){shade(X,211,32,7);round(X-17,187,34,24,grad(187,24,'#d1a777','#98765b'),5);ellipse(X,187,18,4,'#765d47');for(let j=0;j<5;j++){cc.save();cc.translate(X,188);cc.rotate((j-2)*.46);line(0,0,0,-42,'#648360',2);ellipse(0,-35,8,18,['#8caa76','#679271','#9bb184'][j%3]);cc.restore()}}
  for(const X of [153,747]){line(X,20,X,34,'#8d785a',2);ellipse(X,36,25,8,'#a99b77');ellipse(X,39,19,4,'#fff3c9')}
  for(const X of [185,715]){round(X-36,176,72,20,grad(176,20,'#cbab85','#8e765d'),4);round(X-32,170,64,10,grad(170,10,'#c9d7bd','#98b39b'),5);line(X-25,174,X+25,174,'#e9ead5',1)}
-  const mode=visit.activity?.id;
+  aq23ClubBG.clearRect(0,0,cv.width,cv.height);aq23ClubBG.drawImage(cv,0,0);aq23BackdropKey=cacheKey;}
+ const mode=visit.activity?.id;
   if(!mode||mode==='build'){
    shade(445,236,100,14);round(374,205,12,35,trim,3);round(504,205,12,35,trim,3);round(355,198,180,14,grad(198,14,'#d4b28a',wood),3);woodLines(357,201,176,9);line(360,200,530,200,'#f9e7b8',2);round(384,213,122,5,trim,2);
    if(mode==='build'){for(let i=0;i<visit.step;i++){if(i===0)round(403,188,84,10,'#9bbd9e',2);if(i===1){round(410,159,12,29,'#c7a675',2);round(469,159,12,29,'#c7a675',2)}if(i===2)poly([[394,158],[445,131],[496,158]],'#b27d74')}}
