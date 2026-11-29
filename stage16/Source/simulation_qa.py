@@ -37,7 +37,11 @@ def run(level):
          click('case-correct');assert p.evaluate('ALLY_ROOM_QA.incident().arranged');click('peer')
         else:
          click('case-correct');assert not p.evaluate('ALLY_ROOM_QA.incident().prepared');click('case-alternative');assert p.evaluate('ALLY_ROOM_QA.state().carry')=='case-alternative';click('case-correct')
-        assert p.evaluate('ALLY_ROOM_QA.incident().prepared');click('adult');assert p.evaluate('ALLY_ROOM_QA.incident().route')=='adult-directed action'
+        assert p.evaluate('ALLY_ROOM_QA.incident().prepared')
+        if id in ['welcome','music']:
+         audit=p.evaluate('ALLY_ROOM_QA.crewHitAudit()')
+         assert any(h['id']=='adult' and h['selects']=='adult' for h in audit['core']),audit
+        click('adult');assert p.evaluate('ALLY_ROOM_QA.incident().route')=='adult-directed action'
       assert p.evaluate('ALLY_ROOM_QA.incident().resolved');assert p.evaluate('ALLY_ROOM_QA.state().step')==old+1;print('INCIDENT',id,p.evaluate('ALLY_ROOM_QA.incident().route'),flush=True);continue
      if s['kind']=='move':click(s['id']);assert p.evaluate('ALLY_ROOM_QA.state().carry')==s['id'],(id,s,p.evaluate('ALLY_ROOM_QA.state()'));click(s['to'])
      elif s['kind']=='gesture':
