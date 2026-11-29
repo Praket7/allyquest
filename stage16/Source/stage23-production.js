@@ -120,11 +120,32 @@ const aq23Sound=sound;
 sound=function(kind='pick'){if(preferences.mute||preferences.effectsVolume===0||document.hidden)return;return aq23Sound(kind)};
 /* Shorten only reviewed ordinary-language phrases; never paraphrase ingredient
    strings, case choices or emergency instructions, and never drop a sentence. */
-function aq23Plain(s){return String(s).replace(/\bthe responsible adult\b/gi,'the adult in charge').replace(/\bindividual plan\b/gi,'personal allergy plan').replace(/\bnon-food activity\b/gi,'activity without food').replace(/\bdesignated equipment rack\b/gi,'marked equipment rack').replace(/\badult-issued unused kit\b/gi,'unused kit from the adult').replace(/\bprior to\b/gi,'before').replace(/\bin order to\b/gi,'to')}
+function aq23Plain(s){return String(s).replace(/\bthe responsible adult\b/gi,'the adult in charge').replace(/\bindividual plan\b/gi,'personal allergy plan').replace(/\bnon-food activity\b/gi,'activity without food').replace(/\bdesignated equipment rack\b/gi,'marked equipment rack').replace(/\badult-issued unused kit\b/gi,'unused kit from the adult').replace(/\bprior to\b/gi,'before').replace(/\bin order to\b/gi,'to').replace(/\bverify the label\b/gi,'check the label').replace(/\bcommunicate your needs\b/gi,'say what you need').replace(/\bparticipate in\b/gi,'join').replace(/\badditional information\b/gi,'more information')}
 const aq23Comic=renderComic;
 renderComic=function(){aq23Comic();if(!dialog||compiledPack.rooms[world?.id]?.education?.emergency||dialog.state!=='lines')return;const text=$('#comic-text');if(text)text.textContent=aq23Plain(text.textContent)};
 const aq23HUD=roomHUD;
 roomHUD=function(){aq23HUD();if(!room||compiledPack.rooms[room.task.id]?.education?.emergency)return;const goal=$('#aq-room-goal');if(goal)goal.textContent=aq23Plain(goal.textContent)};
+/* Approved atlas only: carrying keeps the torso upright; grounded work moves
+   into a small bend and returns to neutral. No independent or detached limbs.
+   All existing object rendering and character collision remain authoritative. */
+const aq23PriorRoomSprite=roomSprite;
+function aq23RoomPose(pose,carry,remaining,reduced){
+ if(pose===13&&carry)return 0;
+ if(pose===13&&remaining>0&&!reduced)return remaining>.52||remaining<.10?0:4;
+ return pose;
+}
+roomSprite=function(who,x,y,h,pose=0,face=1){
+ const r=room;
+ if(!r||who!==r.hero||!aq21Core.includes(who)||document.querySelector('dialog[open]'))return aq23PriorRoomSprite(who,x,y,h,pose,face);
+ const p=aq23RoomPose(pose,!!r.carry,r.actionTime||0,preferences.reducedMotion);
+ const im=art[who+'_'+String(p).padStart(2,'0')]||art[who+'_00'];
+ if(!im?.complete||!im.naturalWidth)return aq23PriorRoomSprite(who,x,y,h,p,face);
+ const active=!preferences.reducedMotion&&p===4&&pose===13&&!r.carry;
+ const bend=active?Math.min(1,(r.actionTime||0)/.15,Math.max(0,(.60-r.actionTime)/.15)):0;
+ const phase=(r.walk||0)/116*Math.PI*2,lift=!preferences.reducedMotion&&p>=1&&p<=3?Math.abs(Math.sin(phase))*2.1:0;
+ rell(x,y+1,h*.18,6,'#14252a55');
+ rx.save();rx.translate(x,y-lift);rx.scale(face,1);rx.rotate(bend*.025);rx.drawImage(im,-h/2,-h*247/256,h,h);rx.restore();
+};
 /* Optional outdoor surprises, only after the required educational task is
    done, using existing safe ground. Three mechanics: free collection,
    ordered trail and return-to-station delivery. No new stars or unlocks. */
@@ -145,7 +166,7 @@ function aq23Begin(){
  aq23Trail={id:world.id,mode,points:p,found:new Set(),step:0,carrying:false,station:p[1]-85,done:false};
  aq23TrailButton.textContent='Stop exploring';aq23TrailNote.textContent=mode===0?'Find 3 keepsakes.':mode===1?'Visit signs 1, 2, 3.':'Carry each pennant to the stand.';
  $('#goal-text').textContent=aq23TrailNote.textContent;
- aq23TrailNote.hidden=false;
+ aq23TrailNote.hidden=true;
 }
 aq23TrailButton.onclick=()=>{if(aq23Trail&&!aq23Trail.done){aq23Trail=null;aq23TrailButton.textContent='Explore';aq23TrailNote.hidden=true;updateMission()}else aq23Begin();focusGame()};
 function aq23TrailUpdate(){
@@ -185,4 +206,4 @@ const aq23WorldObjects=drawStarsAndTasks;drawStarsAndTasks=function(){aq23WorldO
 const aq23Draw=draw;draw=function(t,dt){aq23Draw(t,dt);if(performance.now()-aq23LastPaint>120){aq23LastPaint=performance.now();const show=aq23Allowed()&&aq23Spots().length===3;aq23TrailButton.hidden=!show;aq23TrailNote.hidden=true}};
 const aq23Start=startLevel;startLevel=function(...args){const old=world?.state,v=aq23Start(...args);if(world?.state!==old){aq23Trail=null;aq23TrailButton.textContent='Explore';aq23TrailNote.hidden=true;aq23TrailButton.hidden=true}return v};
 const aq23Show=show;show=function(id){aq23TrailButton.hidden=true;aq23TrailNote.hidden=true;return aq23Show(id)};
-if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE23_QA={backup:()=>aq23Snapshot(),validate:raw=>{try{return aq23Prefix(aq23Validate(raw).records)}catch{return -1}},audio:()=>[preferences.musicVolume,preferences.effectsVolume],trail:()=>aq23Trail&&({mode:aq23Trail.mode,points:aq23Trail.points,station:aq23Trail.station,found:aq23Trail.found.size,step:aq23Trail.step,carrying:aq23Trail.carrying,done:aq23Trail.done}),identity:()=>aq21Core.every(who=>Object.entries(aq21PoseMap).every(([a,b])=>art[who+'_'+String(a).padStart(2,'0')]===art[who+'_'+String(b).padStart(2,'0')]))};
+if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE23_QA={backup:()=>aq23Snapshot(),validate:raw=>{try{return aq23Prefix(aq23Validate(raw).records)}catch{return -1}},audio:()=>[preferences.musicVolume,preferences.effectsVolume],trail:()=>aq23Trail&&({mode:aq23Trail.mode,points:aq23Trail.points,station:aq23Trail.station,found:aq23Trail.found.size,step:aq23Trail.step,carrying:aq23Trail.carrying,done:aq23Trail.done}),pose:(p,c,t,m)=>aq23RoomPose(p,c,t,m),identity:()=>aq21Core.every(who=>Object.entries(aq21PoseMap).every(([a,b])=>art[who+'_'+String(a).padStart(2,'0')]===art[who+'_'+String(b).padStart(2,'0')]))};

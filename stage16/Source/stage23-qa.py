@@ -13,7 +13,7 @@ pack=json.JSONDecoder().raw_decode(H.read_text().split('const compiledPack=',1)[
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(H.parent)))
 Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/{H.name}'
-results=[]
+results=[];metrics={}
 try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path=os.getenv('AQ_CHROMIUM') or pw.chromium.executable_path,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -24,6 +24,11 @@ try:
   p.wait_for_function("()=>!document.documentElement.classList.contains('aq-booting')")
   assert p.evaluate('ALLY_DEBUG.getState().unlocked')==1
   assert p.evaluate('ALLY_STAGE23_QA.identity()')
+  assert p.evaluate('ALLY_STAGE23_QA.pose(13,true,0,false)')==0
+  assert p.evaluate('ALLY_STAGE23_QA.pose(13,false,.32,false)')==4
+  assert p.evaluate('ALLY_STAGE23_QA.pose(13,false,.05,false)')==0
+  metrics['standaloneBytes']=H.stat().st_size
+  metrics['navigationLoadMs']=p.evaluate("()=>Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)")
   p.screenshot(path=str(Q/'fresh-title.png'))
   p.locator('#home-play').click()
   p.locator('#map-settings').click()
@@ -69,8 +74,15 @@ try:
   results.append('Legacy backup, malformed rejection, merge, true reload, corruption recovery and audio persistence')
   p.set_viewport_size({'width':1280,'height':720})
   p.locator('#home-play').click();p.locator('#aq22-club-open').click()
+  p.wait_for_function('()=>ALLY_STAGE22_LIFE_QA.cache().hits>=12')
+  metrics['clubCacheOpen']=p.evaluate('ALLY_STAGE22_LIFE_QA.cache()')
+  assert metrics['clubCacheOpen']['builds']==1 and metrics['clubCacheOpen']['allocated']
   p.screenshot(path=str(Q/'cached-clubhouse.png'))
   p.locator('#aq22-club-close').click()
+  p.wait_for_function('()=>!ALLY_STAGE22_LIFE_QA.cache().allocated')
+  metrics['clubCacheClosed']=p.evaluate('ALLY_STAGE22_LIFE_QA.cache()')
+  assert metrics['clubCacheClosed']['bytes']==0
+  results.append('Approved sprite pose mapping, clubhouse cache reuse and release')
   # Seed test-only prior progression and completed mandatory objectives;
   # movement and all optional collection happen with real keyboard input.
   for idx in [25,26,27]:
@@ -102,5 +114,5 @@ try:
   assert not errors,errors
   b.close()
 finally:server.shutdown()
-(Q/'results.json').write_text(json.dumps({'sha256':hashlib.sha256(H.read_bytes()).hexdigest(),'results':results,'errors':errors},indent=2))
+(Q/'results.json').write_text(json.dumps({'sha256':hashlib.sha256(H.read_bytes()).hexdigest(),'results':results,'metrics':metrics,'errors':errors},indent=2))
 print(results,flush=True)

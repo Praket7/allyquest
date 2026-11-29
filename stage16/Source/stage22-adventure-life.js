@@ -328,11 +328,12 @@
   }
   showTargets();
  }
- const aq23ClubBackdrop=document.createElement('canvas');aq23ClubBackdrop.width=cv.width;aq23ClubBackdrop.height=cv.height;const aq23ClubBG=aq23ClubBackdrop.getContext('2d');let aq23BackdropKey='';
+ let aq23ClubBackdrop=null,aq23ClubBG=null,aq23BackdropKey='',aq23CacheBuilds=0,aq23CacheHits=0;
  function drawClub(now){
   if(!visit)return;
+  if(!aq23ClubBackdrop){aq23ClubBackdrop=document.createElement('canvas');aq23ClubBackdrop.width=cv.width;aq23ClubBackdrop.height=cv.height;aq23ClubBG=aq23ClubBackdrop.getContext('2d');aq23BackdropKey='';}
   cc.setTransform(2,0,0,2,0,0);cc.clearRect(0,0,900,500);
-  const [wall,wood,trim]=colors[saved.finish];const cacheKey=JSON.stringify([saved.finish,selectedDecor().map(d=>d.i),earnedDecor().length]);if(cacheKey===aq23BackdropKey){cc.drawImage(aq23ClubBackdrop,0,0,900,500)}else{round(0,0,900,500,grad(0,500,wall,'#f3e8cb'),0);
+  const [wall,wood,trim]=colors[saved.finish];const cacheKey=JSON.stringify([saved.finish,selectedDecor().map(d=>d.i),earnedDecor().length]);if(cacheKey===aq23BackdropKey){aq23CacheHits++;cc.drawImage(aq23ClubBackdrop,0,0,900,500)}else{aq23CacheBuilds++;round(0,0,900,500,grad(0,500,wall,'#f3e8cb'),0);
   // Architectural room: timber beams, inset windows, garden beyond, oak
   // floor boards, soft shadows, bookshelves, workbench and a display alcove.
   round(0,0,900,19,trim,0);line(0,20,900,20,'#fdf0ce',2);
@@ -425,7 +426,7 @@
  }
  function closeClub(){if(club.open)club.close()}
  club.querySelector('#aq22-club-close').onclick=closeClub;
- club.addEventListener('close',()=>{cancelAnimationFrame(clubFrame);visit=null;clubKeys.clear();clubPointer=null;clearInputs();if(clubCaller?.isConnected)clubCaller.focus({preventScroll:true})});
+ club.addEventListener('close',()=>{cancelAnimationFrame(clubFrame);if(aq23ClubBackdrop){aq23ClubBackdrop.width=0;aq23ClubBackdrop.height=0;}aq23ClubBackdrop=null;aq23ClubBG=null;aq23BackdropKey='';visit=null;clubKeys.clear();clubPointer=null;clearInputs();if(clubCaller?.isConnected)clubCaller.focus({preventScroll:true})});
  club.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','KeyE'].includes(e.code)&&e.target===cv){e.preventDefault();e.stopPropagation();if(e.code==='KeyE'){if(!e.repeat)perform();return}clubKeys.add(e.code)}});
  club.addEventListener('keyup',e=>clubKeys.delete(e.code));
  const cancelClubInput=()=>{clubKeys.clear();clubPointer=null;if(visit){visit.destination=null;visit.pending=false;visit.keyboardMoving=false}};
@@ -451,6 +452,6 @@
   arcs:()=>arcs.map(a=>({title:a[0],chapters:a[1].length})),target:()=>guidance.target,
   guideVisible:()=>!marker.hidden,club:()=>visit&&({activity:visit.activity?.id||null,step:visit.step,carry:visit.carry,x:visit.x,y:visit.y,target:currentTarget()}),
   earned:()=>earnedDecor().map(a=>a.i),decor:()=>selectedDecor().map(a=>a.i),projects:()=>saved.projects.slice(),finish:()=>saved.finish,
-  music:()=>scores.map(a=>a.join(',')),emergencyBonus:()=>bonus.hidden
+  cache:()=>({builds:aq23CacheBuilds,hits:aq23CacheHits,allocated:!!aq23ClubBackdrop,bytes:aq23ClubBackdrop?aq23ClubBackdrop.width*aq23ClubBackdrop.height*4:0}),music:()=>scores.map(a=>a.join(',')),emergencyBonus:()=>bonus.hidden
  };
 }
