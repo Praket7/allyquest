@@ -34,7 +34,7 @@
  ].join('\n');document.head.append(css);
  function touchCapable(){return seenTouch||navigator.maxTouchPoints>0||media.matches}
  function refresh(){root.classList.toggle('aq24-touch',touchCapable());root.classList.toggle('aq24-buttons',preferences.touchButtons===true);root.classList.toggle('aq24-large',preferences.largeControls===true);
-  if(touchCapable())out.querySelector('[data-control=talk]').textContent='Use';}
+  const talk=out.querySelector('[data-control=talk]');if(touchCapable()&&talk.textContent!=='Use')talk.textContent='Use';}
  refresh();
  function makeStick(id,host,axis){
   const node=el('button','aq24-stick');node.type='button';node.id=id;
@@ -107,7 +107,7 @@
  for(const ev of ['pointercancel','lostpointercapture'])c.addEventListener(ev,e=>{if(scenePress?.id===e.pointerId){scenePress=null;lastSceneTap=performance.now()}},true);
  // Suppress the synthetic click from a handled/cancelled touch so the
  // older door listener cannot open twice. Mouse clicks remain unchanged.
- c.addEventListener('click',e=>{if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||performance.now()-lastSceneTap<500){e.stopImmediatePropagation();e.preventDefault()}},true);
+ c.addEventListener('click',e=>{if(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||lastSceneTap>0&&performance.now()-lastSceneTap<500&&e.pointerType!=='mouse'){e.stopImmediatePropagation();e.preventDefault()}},true);
  const clearScene=clearInputs;clearInputs=function(){scenePress=null;return clearScene()};
  // Keyboard/assistive activation of the touch action buttons, without
  // duplicating the existing real-pointer pointerup or pointerdown route.
@@ -121,9 +121,9 @@
    input.onchange=()=>{resetAll();preferences.touchButtons=input.checked;persistPrefs();refresh()};label.append(span,input);grid.append(label);
   }return v
  };
- const oldTraining=trainingCopy;trainingCopy=function(){oldTraining();if(training&&touchCapable()){const copy=$('#training-copy');if(training.index===0)copy.textContent='Drag the joystick left or right.';if(training.index===1)copy.textContent='Tap Jump to hop over obstacles.';if(training.index===2)copy.textContent='Tap Maya or Use when you are close.'}};
+ const oldTraining=trainingCopy;trainingCopy=function(){oldTraining();if(training&&touchCapable()){const copy=$('#training-copy');if(training.index===0)copy.textContent=preferences.touchButtons?'Hold an arrow to move.':'Drag the joystick left or right.';if(training.index===1)copy.textContent='Tap Jump to hop over obstacles.';if(training.index===2)copy.textContent='Tap Maya or Use when you are close.'}};
  const oldMission=updateMission;updateMission=function(){oldMission();if(touchCapable()){const n=$('#goal-text');n.textContent=n.textContent.replace(/Walk up and press E\.|Press E at the door\./g,'Move close, then tap.')}};
- const oldHud=roomHUD;roomHUD=function(){oldHud();if(room&&touchCapable()){const n=$('#aq-room-goal');n.textContent=n.textContent.replace('Press E or tap the adult.','Tap the adult or Use.');roomAction.textContent=roomAction.textContent.replace(/^E\s*·\s*/,'');if(roomAction.textContent==='INTERACT')roomAction.textContent='Use';const tip=$('#aq21-room-tip');if(tip)tip.textContent='Move with the joystick. Tap an object to use it.'}};
+ const oldHud=roomHUD;roomHUD=function(){oldHud();if(room&&touchCapable()){const n=$('#aq-room-goal');n.textContent=n.textContent.replace('Press E or tap the adult.','Tap the adult or Use.');roomAction.textContent=roomAction.textContent.replace(/^E\s*·\s*/,'');if(roomAction.textContent==='INTERACT')roomAction.textContent='Use';const tip=$('#aq21-room-tip');if(tip)tip.textContent=preferences.touchButtons?'Hold an arrow to move. Tap an object to use it.':'Move with the joystick. Tap an object to use it.'}};
  // Dynamic tablet input, modal safety and rotation. Avoid continuous
  // layout writes: toggle only when state actually changes.
  const check=()=>{refresh();const a=!outdoorReady(),b=gameMode!=='room'||roomBusy||aq22Modal();out.classList.toggle('aq24-suspended',a);inside.classList.toggle('aq24-suspended',b);if(a&&outStick.id!==null)reset(outStick);if(b&&roomStick.id!==null)reset(roomStick)};
