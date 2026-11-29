@@ -47,7 +47,7 @@ function aq23Merge(a,b){
 function aq23Read(k,f){try{const v=JSON.parse(localStorage.getItem(k)||'null');return aq23Obj(v)?v:f}catch{return f}}
 function aq23Snapshot(){
  return {app:'AllyQuest',version:aq23Version,progress:{...progress,completed:aq23Records(progress.completed)},
-  preferences:{mute:!!preferences.mute,reducedMotion:!!preferences.reducedMotion,largeControls:!!preferences.largeControls,directions:preferences.directions!==false,musicVolume:preferences.musicVolume,effectsVolume:preferences.effectsVolume},
+  preferences:{mute:!!preferences.mute,reducedMotion:!!preferences.reducedMotion,largeControls:!!preferences.largeControls,touchButtons:!!preferences.touchButtons,directions:preferences.directions!==false,musicVolume:preferences.musicVolume,effectsVolume:preferences.effectsVolume},
   clubhouse:aq23Read(aq23ClubKey,{finish:0,placed:[],projects:[]}),fieldNotes:festival.rooms};
 }
 function aq23Validate(raw){
@@ -69,7 +69,7 @@ function aq23Apply(raw){
  progress.completed={...progress.completed,...merged};
  progress.unlocked=Math.min(LEVELS.length,prefix+1);progress.totalStars=starsTotal();
  if(typeof selected==='string'&&art[selected+'_00']&&(!progress.selected||progress.selected===selected))progress.selected=selected;
- for(const k of ['mute','reducedMotion','largeControls','directions'])if(typeof p[k]==='boolean')preferences[k]=p[k];
+ for(const k of ['mute','reducedMotion','largeControls','touchButtons','directions'])if(typeof p[k]==='boolean')preferences[k]=p[k];
  for(const k of ['musicVolume','effectsVolume'])if(Number.isFinite(p[k]))preferences[k]=aq23Clamp(p[k]);
  const old=aq23Read(aq23ClubKey,{finish:0,placed:[],projects:[]});
  const unique=(xs)=>[...new Set(xs)];
