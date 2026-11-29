@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   p.add_init_script('window.__ALLY_ENABLE_QA=true');p.goto(H.as_uri(),wait_until='load',timeout=60000)
  p.wait_for_function("()=>!document.documentElement.classList.contains('aq-booting')")
  def full(sel,w,h):
-  box=p.locator(sel).bounding_box();assert box and abs(box['x'])<2 and abs(box['y'])<2 and abs(box['width']-w)<2 and abs(box['height']-h)<2,(sel,w,h,box)
+  p.wait_for_function("([sel,w,h])=>{const r=document.querySelector(sel)?.getBoundingClientRect();return r&&Math.abs(r.x)<2&&Math.abs(r.y)<2&&Math.abs(r.width-w)<2&&Math.abs(r.height-h)<2}",arg=[sel,w,h]);box=p.locator(sel).bounding_box();assert box and abs(box['x'])<2 and abs(box['y'])<2 and abs(box['width']-w)<2 and abs(box['height']-h)<2,(sel,w,h,box)
  def cover(sel):
   assert 'cover' in p.locator(sel).evaluate("e=>getComputedStyle(e).backgroundSize"),sel
  def shot(name):

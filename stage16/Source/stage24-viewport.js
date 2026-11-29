@@ -3,6 +3,9 @@
 {
  const css=document.createElement('style');css.id='aq24-full-viewport';
  css.textContent=`
+ /* Animate opacity, not the full-screen scene position: no exposed edge. */
+ @keyframes aq24-scene-arrive{from{opacity:.25}to{opacity:1}}
+ #home.cin-arrive,#map.cin-arrive,#overlay.cin-complete.cin-arrive{animation-name:aq24-scene-arrive!important;transform:none!important}
  @media(max-aspect-ratio:4/5){
  #home #home-stage .cin-home-art{background:linear-gradient(180deg,#392c3210 12%,#392c3238 35%,#392c32c7 67%,#392c32de 100%),var(--scenic-title) 10% center/cover no-repeat!important}
  #map.aqj .aqj-adventure.cin-welcome{background:linear-gradient(180deg,transparent 16%,#583c2920 42%,#553c298c 100%),var(--scenic-title) 10% center/cover no-repeat!important;background-attachment:scroll!important}
