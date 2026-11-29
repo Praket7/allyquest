@@ -88,6 +88,7 @@
    return {key:'r:'+r.task.id+':'+(r.trace?.graph?.node||r.step)+':'+id+':'+(r.carry||''),id,name,x:rect.left+roomLayout.x+(x-roomLayout.cam)*roomLayout.s,y:rect.top+roomLayout.y+y*vs,rect,near:id==='exit'?aq21KeyboardExit():nearSpatial(obj||hit.o),room:true};
   }
   if(gameMode==='playing'&&world&&player&&!training&&!paused&&!dialog&&preferences.directions!==false){
+   const bonus=typeof aq23TrailGuidance==='function'&&aq23TrailGuidance();if(bonus)return bonus;
    let t=world.tasks.find(t=>!world.state.done.has(t.id));
    if(t?.requires&&!world.state.done.has(t.requires))t=world.tasks.find(q=>q.id===t.requires)||t;
    const x=t?.x??world.finishX,rect=c.getBoundingClientRect();

@@ -331,6 +331,7 @@ if (compiledPack.worlds?.length===12) {
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture()});
  // No click listener: the pointerup action is applied exactly once, including
  // touch and painting. Native buttons provide the equivalent non-drag route.
+ const directMiddle=new Set(['layout','assemble','paint','toss']);
  function render() {
   if(!running)return;
   const a=running,s=a.spec,task=s.steps[a.step];
@@ -340,6 +341,7 @@ if (compiledPack.worlds?.length===12) {
   dlg.querySelector('#aq21-count').textContent='Practice '+(a.step+1)+' of 3 · No timer';
   dlg.querySelector('#aq21-task').textContent=task[0];
   options.dataset.phase='choice';options.replaceChildren();
+  if(a.step===1&&directMiddle.has(s.mode)){armPhysical(a,true);return}
   task[1].forEach((label,i)=>{const b=btn(label,'aq21-choice');b.dataset.aq21Choice=String(i);
    if(i===task[2]&&window.__ALLY_ENABLE_QA===true)b.dataset.aq21Correct='yes';
    b.onclick=()=>choose(i,false);options.append(b);});
@@ -352,12 +354,15 @@ if (compiledPack.worlds?.length===12) {
   const task=a.spec.steps[a.step],answer=task[2];
   if(index!==answer){feedback.textContent='That would not complete this part of the practice. Look at the current objective and try another option.';return;}
   if(a.spec.mode==='talk'){finishAction();return;}
+  armPhysical(a,false);
+ }
+ function armPhysical(a,direct){
   a.armed=true;a.gesture=null;
   dlg.querySelector('#aq21-task').textContent=instruction(a);
   options.dataset.phase='action';options.replaceChildren();
-  const perform=btn('Perform this action','aq21-choice');perform.id='aq21-perform';perform.onclick=finishAction;options.append(perform);
-  const change=btn('Choose again','aq21-choice');change.onclick=()=>{a.armed=false;render()};options.append(change);
-  feedback.textContent=a.spec.mode==='wash'?'Practice only, not a full handwash. You can also select Perform this action.':'Use the scene, or select Perform this action.';
+  const perform=btn(a.spec.mode==='paint'?'Paint a stroke':a.spec.mode==='toss'?'Place the ring':a.spec.mode==='assemble'?'Place the piece':a.spec.mode==='layout'?'Arrange the supplies':'Perform this action','aq21-choice');perform.id='aq21-perform';perform.onclick=finishAction;options.append(perform);
+  if(!direct){const change=btn('Choose again','aq21-choice');change.onclick=()=>{a.armed=false;render()};options.append(change)}
+  feedback.textContent=a.spec.mode==='wash'?'Practice only, not a full handwash. You can also select Perform this action.':'Use the scene, or tap the action button.';
   illustration();perform.focus({preventScroll:true});
  }
  function finishAction(){

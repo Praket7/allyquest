@@ -32,6 +32,7 @@ try:
   p.screenshot(path=str(Q/'settings-desktop.png'))
   p.locator('#aq23-save-open').click()
   assert p.locator('#aq23-import').is_enabled()
+  p.locator('#aq23-advanced summary').click()
   p.locator('#aq23-backup-text').fill('{}');p.locator('#aq23-import').click()
   assert 'not an Ally Quest' in p.locator('#aq23-save-status').inner_text()
   # Existing v1 backups remain compatible; the numeric unlock field is ignored.
@@ -51,7 +52,9 @@ try:
   saved=json.loads(Path(event.value.path()).read_text())
   assert len(saved['progress']['completed'])==25 and saved['clubhouse']['placed']==[0]
   p.screenshot(path=str(Q/'backup-desktop.png'))
+  p.locator('#aq23-advanced summary').click()
   p.set_viewport_size({'width':320,'height':568})
+  assert p.locator('#aq23-close').is_visible()
   assert p.locator('#aq23-save').evaluate('(e)=>e.scrollWidth<=e.clientWidth+2')
   p.screenshot(path=str(Q/'backup-mobile.png'))
   # Real native localStorage reload, not an injected Map.

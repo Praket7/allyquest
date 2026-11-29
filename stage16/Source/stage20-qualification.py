@@ -96,8 +96,9 @@ with sync_playwright() as pw:
       assert backup["progress"]["completed"][pack["levels"][0]["id"]]["bestTime"]==123.4
       page.locator("#aq23-close").click()
       page.locator("#overlay [data-map]").click()
-      page.locator("#map-settings").click()
+      page.locator("#aq23-chapter-settings").click()
       page.locator("#aq23-save-open").click()
+      page.locator("#aq23-advanced summary").click()
       page.locator("#aq23-backup-text").fill("{}")
       page.locator("#aq23-import").click()
       expect(page.locator("#aq23-save-status")).to_contain_text("not an Ally Quest")

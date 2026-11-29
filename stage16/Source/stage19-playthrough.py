@@ -119,7 +119,11 @@ def run(spec,shared=None):
      for step in range(3):
       assert p.locator('#aq21-activity').is_visible(),(rid,'activity closed too early',step)
       mode=p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().mode')
-      p.locator('#aq21-options [data-aq21-correct]').click()
+      if p.locator('#aq21-options [data-aq21-correct]').count():
+       p.locator('#aq21-options [data-aq21-correct]').click()
+      else:
+       assert step==1 and mode in ('layout','assemble','paint','toss'),(rid,step,mode)
+       assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().armed')
       if mode=='talk':continue
       assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().armed'),(rid,'action not armed')
       if step==0:shot('physical-armed')
