@@ -18,7 +18,6 @@ aq23CSS.textContent=[
  '@media(max-height:450px) and (orientation:landscape){#aq23-trail-button{bottom:85px}#aq23-trail-note{bottom:136px}}'
 ].join('\n');document.head.append(aq23CSS);
 const aq23Obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const aq23Known=new Set(LEVELS.map(l=>l.id));
 function aq23Records(value){
  if(!aq23Obj(value))throw Error('This backup has no valid progress.');
  const out={};
@@ -44,28 +43,29 @@ function aq23Merge(a,b){
 }
 function aq23Read(k,f){try{const v=JSON.parse(localStorage.getItem(k)||'null');return aq23Obj(v)?v:f}catch{return f}}
 function aq23Snapshot(){
- return {format:'Ally Quest progress',version:aq23Version,completed:aq23Records(progress.completed),
+ return {app:'AllyQuest',version:aq23Version,progress:{...progress,completed:aq23Records(progress.completed)},
   preferences:{mute:!!preferences.mute,reducedMotion:!!preferences.reducedMotion,largeControls:!!preferences.largeControls,directions:preferences.directions!==false,musicVolume:preferences.musicVolume,effectsVolume:preferences.effectsVolume},
   clubhouse:aq23Read(aq23ClubKey,{finish:0,placed:[],projects:[]})};
 }
 function aq23Validate(raw){
  if(typeof raw!=='string'||raw.length>524288)throw Error('Choose an Ally Quest backup smaller than 512 KB.');
  let b;try{b=JSON.parse(raw)}catch{throw Error('That is not a readable backup.')}
- if(!aq23Obj(b)||b.format!=='Ally Quest progress'||b.version!==aq23Version)throw Error('This backup is from an unsupported version.');
- const records=aq23Records(b.completed);
+ if(!aq23Obj(b)||b.app!=='AllyQuest'||b.version!==aq23Version||!aq23Obj(b.progress))throw Error('This is not an Ally Quest backup.');
+ const records=aq23Records(b.progress.completed);
  // A local backup is not a signed achievement record. Reject gaps rather
  // than trust a claimed unlock count, and never remove existing progress.
  if(Object.keys(records).length!==aq23Prefix(records))throw Error('The backup is missing earlier adventures.');
  const p=aq23Obj(b.preferences)?b.preferences:{},c=aq23Obj(b.clubhouse)?b.clubhouse:{};
- return {records,p,c};
+ return {records,p,c,selected:b.progress.selected};
 }
 function aq23Apply(raw){
- const {records,p,c}=aq23Validate(raw);
+ const {records,p,c,selected}=aq23Validate(raw);
  const existing=aq23Records(progress.completed),merged=aq23Merge(existing,records),prefix=aq23Prefix(merged);
  // Restore only from map/home so an active quest cannot be replaced.
  if(!['home','map'].includes(gameMode))throw Error('Return to the map before restoring a backup.');
  progress.completed={...progress.completed,...merged};
  progress.unlocked=Math.min(LEVELS.length,prefix+1);progress.totalStars=starsTotal();
+ if(typeof selected==='string'&&art[selected+'_00']&&(!progress.selected||progress.selected===selected))progress.selected=selected;
  for(const k of ['mute','reducedMotion','largeControls','directions'])if(typeof p[k]==='boolean')preferences[k]=p[k];
  for(const k of ['musicVolume','effectsVolume'])if(Number.isFinite(p[k]))preferences[k]=aq23Clamp(p[k]);
  const old=aq23Read(aq23ClubKey,{finish:0,placed:[],projects:[]});
@@ -94,6 +94,7 @@ $('#aq23-import').onclick=()=>{try{const r=aq23Apply(aq23Text.value);aq23Status.
 const aq23Settings=showSettings;
 showSettings=function(...args){
  aq23Settings(...args);const panel=$('#overlay .panel'),grid=panel?.querySelector('.settings-grid');if(!grid||grid.querySelector('.aq23-volume'))return;
+ panel.querySelector('.aq20-save')?.remove();
  const mute=grid.querySelector('[data-pref=mute]')?.closest('label');if(mute){const span=mute.querySelector('span');if(span)span.textContent='Sound on'}
  for(const [key,title] of [['musicVolume','Music'],['effectsVolume','Sound effects']]){
   const label=el('label','setting aq23-volume'),name=el('span','',title),input=document.createElement('input'),out=el('output','',preferences[key]+'%');
@@ -117,8 +118,6 @@ roomHUD=function(){aq23HUD();if(!room||compiledPack.rooms[room.task.id]?.educati
 const aq23TrailButton=el('button','','Explore');aq23TrailButton.id='aq23-trail-button';aq23TrailButton.hidden=true;document.body.append(aq23TrailButton);
 const aq23TrailNote=el('div','','');aq23TrailNote.id='aq23-trail-note';aq23TrailNote.hidden=true;aq23TrailNote.setAttribute('role','status');document.body.append(aq23TrailNote);
 let aq23Trail=null,aq23LastPaint=0;
-const aq23Titles=['Find 3 keepsakes','Follow the trail','Deliver the pennants'];
-const aq23Names=['Leaf','Paper star','Ribbon','Shell','Wooden charm','Button'];
 function aq23Allowed(){return gameMode==='playing'&&loadedLevel>=25&&world&&player&&!training&&!paused&&!dialog&&!roomBusy&&!world.state.winning&&!compiledPack.rooms[world.id]?.education?.emergency&&world.tasks.every(t=>world.state.done.has(t.id))}
 function aq23Spots(){
  const door=world.tasks.find(isDoor),lo=(door?.x||world.width*.45)+155,hi=world.finishX-135;
@@ -130,7 +129,7 @@ function aq23Begin(){
  if(!aq23Allowed())return;
  const p=aq23Spots();if(p.length!==3)return;
  const mode=(loadedLevel%25)%3;
- aq23Trail={id:world.id,mode,points:p,found:new Set(),step:0,carrying:false,station:p[1],done:false};
+ aq23Trail={id:world.id,mode,points:p,found:new Set(),step:0,carrying:false,station:p[0]-65,done:false};
  aq23TrailButton.textContent='Stop exploring';aq23TrailNote.textContent=mode===0?'Find 3 keepsakes.':mode===1?'Visit signs 1, 2, 3.':'Carry each pennant to the stand.';
  aq23TrailNote.hidden=false;
 }
@@ -163,7 +162,8 @@ function aq23TrailDraw(){
  ctx.restore();
 }
 const aq23Update=update;update=function(dt){aq23Update(dt);aq23TrailUpdate()};
-const aq23Draw=draw;draw=function(t,dt){aq23Draw(t,dt);if(performance.now()-aq23LastPaint>120){aq23LastPaint=performance.now();const show=aq23Allowed()&&aq23Spots().length===3;aq23TrailButton.hidden=!show;aq23TrailNote.hidden=!show||!aq23Trail}aq23TrailDraw()};
+const aq23WorldObjects=drawStarsAndTasks;drawStarsAndTasks=function(){aq23WorldObjects();aq23TrailDraw()};
+const aq23Draw=draw;draw=function(t,dt){aq23Draw(t,dt);if(performance.now()-aq23LastPaint>120){aq23LastPaint=performance.now();const show=aq23Allowed()&&aq23Spots().length===3;aq23TrailButton.hidden=!show;aq23TrailNote.hidden=!show||!aq23Trail}};
 const aq23Start=startLevel;startLevel=function(...args){const old=world?.state,v=aq23Start(...args);if(world?.state!==old){aq23Trail=null;aq23TrailButton.textContent='Explore';aq23TrailNote.hidden=true;aq23TrailButton.hidden=true}return v};
 const aq23Show=show;show=function(id){aq23TrailButton.hidden=true;aq23TrailNote.hidden=true;return aq23Show(id)};
-if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE23_QA={backup:()=>aq23Snapshot(),validate:raw=>{try{return aq23Prefix(aq23Validate(raw).records)}catch{return -1}},audio:()=>[preferences.musicVolume,preferences.effectsVolume],trail:()=>aq23Trail&&({mode:aq23Trail.mode,points:aq23Trail.points,found:aq23Trail.found.size,step:aq23Trail.step,carrying:aq23Trail.carrying,done:aq23Trail.done}),identity:()=>aq21Core.every(who=>Object.entries(aq21PoseMap).every(([a,b])=>art[who+'_'+String(a).padStart(2,'0')]===art[who+'_'+String(b).padStart(2,'0')]))};
+if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE23_QA={backup:()=>aq23Snapshot(),validate:raw=>{try{return aq23Prefix(aq23Validate(raw).records)}catch{return -1}},audio:()=>[preferences.musicVolume,preferences.effectsVolume],trail:()=>aq23Trail&&({mode:aq23Trail.mode,points:aq23Trail.points,station:aq23Trail.station,found:aq23Trail.found.size,step:aq23Trail.step,carrying:aq23Trail.carrying,done:aq23Trail.done}),identity:()=>aq21Core.every(who=>Object.entries(aq21PoseMap).every(([a,b])=>art[who+'_'+String(a).padStart(2,'0')]===art[who+'_'+String(b).padStart(2,'0')]))};

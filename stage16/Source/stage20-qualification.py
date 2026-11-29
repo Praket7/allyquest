@@ -47,9 +47,9 @@ with sync_playwright() as pw:
      assert page.locator("#map").is_visible(), "Play must open world map"
      if profile!="desktop":
       page.locator("#map-settings").click()
-      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      expect(page.locator("#aq23-save-open")).to_be_visible()
       assert page.locator("#overlay .panel").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"),"settings panel has horizontal overflow"
-      page.locator("[data-aq20-import]").scroll_into_view_if_needed()
+      page.locator("#aq23-save-open").scroll_into_view_if_needed()
       page.screenshot(path=str(OUT/f"{browser_name}-{profile}-settings.png"))
       page.locator("[data-close]").click()
       assert page.locator("#map").is_visible()
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
       assert page.locator(".map-play:enabled").count()==1
       page.locator(".map-play:enabled").first.click()
       page.locator("#settings-button").click()
-      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      expect(page.locator("#aq23-save-open")).to_be_visible()
       page.locator("[data-close]").click()
       assert page.locator("#hud").is_visible()
      if profile=="desktop":
@@ -83,23 +83,30 @@ with sync_playwright() as pw:
       assert "WORLD 2" in page.locator("#hud-number").inner_text(),"Earned Maplewood progression not available"
       page.screenshot(path=str(OUT/f"{browser_name}-desktop-restore.png"))
       page.locator("#settings-button").click()
-      expect(page.locator("[data-aq20-export]")).to_be_visible()
+      expect(page.locator("#aq23-save-open")).to_be_visible()
       assert page.locator("#overlay .panel").evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"),"desktop settings overflow"
       page.screenshot(path=str(OUT/f"{browser_name}-desktop-settings.png"))
+      page.locator("#aq23-save-open").click()
+      expect(page.locator("#aq23-import")).to_be_disabled()
       with page.expect_download() as saved:
-       page.locator("[data-aq20-export]").click()
+       page.locator("#aq23-export").click()
       backup=json.loads(Path(saved.value.path()).read_text())
       assert backup["app"]=="AllyQuest" and backup["version"]==1
       assert len(backup["progress"]["completed"])==25,"backup lost completed adventures"
       assert backup["progress"]["completed"][pack["levels"][0]["id"]]["bestTime"]==123.4
-      # Reject malformed files without changing progress.
-      page.locator("[data-aq20-file]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
-      expect(page.locator(".aq20-save-status")).to_contain_text("not an Ally Quest")
+      page.locator("#aq23-close").click()
+      page.locator("#overlay [data-map]").click()
+      page.locator("#map-settings").click()
+      page.locator("#aq23-save-open").click()
+      page.locator("#aq23-backup-text").fill("{}")
+      page.locator("#aq23-import").click()
+      expect(page.locator("#aq23-save-status")).to_contain_text("not an Ally Quest")
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
-      page.locator("[data-aq20-file]").set_input_files({"name":"restore.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
-      expect(page.locator(".aq20-save-status")).to_contain_text("25 completed adventures")
-      page.get_by_role("button",name="Confirm restore").click()
-      page.locator("#home-play").wait_for(state="visible",timeout=20000)
+      page.locator("#aq23-file").set_input_files({"name":"restore.json","mimeType":"application/json","buffer":json.dumps(backup).encode()})
+      expect(page.locator("#aq23-save-status")).to_contain_text("File ready")
+      page.locator("#aq23-import").click()
+      expect(page.locator("#aq23-save-status")).to_contain_text("25 adventures restored")
+      page.locator("#aq23-close").click()
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).unlocked""")==26
       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).selected""")=="ari"
       record=page.evaluate("""id=>JSON.parse(localStorage.getItem('allyquest.welcome.five.v1')).completed[id]""",pack["levels"][0]["id"])

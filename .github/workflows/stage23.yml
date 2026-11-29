@@ -1,0 +1,48 @@
+name: Stage 23 production qualification
+on:
+  pull_request:
+    paths:
+      - 'stage16/Source/**'
+      - '.github/workflows/stage23.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'stage16/Source/**'
+      - '.github/workflows/stage23.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: allyquest-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: stage16/Source
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: python build-stage19.py
+      - name: Browser dependencies
+        run: |
+          python -m pip install playwright==1.51.0 pillow==11.2.1
+          python -m playwright install --with-deps chromium
+      - name: Production browser audit
+        run: python stage23-qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage23-production-evidence
+          path: |
+            stage16/Source/qa-stage23/
+            stage16/Ally_Quest_300.html
+          retention-days: 14
