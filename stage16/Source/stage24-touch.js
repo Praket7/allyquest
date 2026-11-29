@@ -27,10 +27,10 @@
  'html.aq24-touch #touch-controls.aq24-suspended,html.aq24-touch #aq-room .aq-room-controls.aq24-suspended{visibility:hidden!important;pointer-events:none!important}',
  'html.aq24-touch #scene,html.aq24-touch #aq-room-canvas{touch-action:none;-webkit-touch-callout:none}',
  'html.aq24-touch #aq-room .aq-room-head button,html.aq24-touch #comic-actions button{min-height:44px}',
- '@media(orientation:landscape) and (min-width:760px){html.aq24-touch #level-meter:not(.hidden){bottom:var(--aq24-bottom)!important}html.aq24-touch #aq-room .aq-room-goal{bottom:var(--aq24-bottom)!important;width:min(710px,calc(100% - 280px))!important;max-width:calc(100% - 280px)!important}html.aq24-touch #aq23-trail-button{bottom:calc(var(--aq24-bottom) + var(--aq24-stick) + 12px)!important}}',
+ '@media(orientation:landscape) and (min-width:540px){html.aq24-touch #level-meter:not(.hidden){bottom:var(--aq24-bottom)!important}html.aq24-touch #aq-room .aq-room-goal{bottom:var(--aq24-bottom)!important;width:min(710px,calc(100% - 280px))!important;max-width:calc(100% - 280px)!important}html.aq24-touch #aq23-trail-button{bottom:calc(var(--aq24-bottom) + var(--aq24-stick) + 12px)!important}}',
  '@media(max-width:600px) and (orientation:portrait){html.aq24-touch{--aq24-stick:94px;--aq24-action:57px;--aq24-edge:10px}html.aq24-touch #aq-room .aq-room-goal{padding:8px 10px!important}html.aq24-touch #aq23-trail-button{right:8px;bottom:calc(var(--aq24-bottom) + var(--aq24-stick) + 58px)!important}}',
  '@media(max-height:480px) and (orientation:landscape){html.aq24-touch{--aq24-stick:84px;--aq24-action:51px;--aq24-edge:12px;--aq24-bottom:max(9px,env(safe-area-inset-bottom,0px))}html.aq24-touch #aq-room .aq-room-controls #aq-room-action{min-height:52px}html.aq24-touch .training:not(.hidden){bottom:calc(var(--aq24-bottom) + var(--aq24-stick) + 8px)!important}}',
- 'html.aq24-touch.aq24-large{--aq24-stick:120px;--aq24-action:75px}@media(max-height:480px){html.aq24-touch.aq24-large{--aq24-stick:98px;--aq24-action:61px}}',
+ 'html.aq24-touch.aq24-large{--aq24-stick:120px;--aq24-action:75px}@media(max-height:480px){html.aq24-touch.aq24-large{--aq24-stick:98px;--aq24-action:61px}}@media(max-width:390px){html.aq24-touch.aq24-buttons.aq24-large{--aq24-action:61px}html.aq24-touch.aq24-buttons #touch-controls .touch-group{gap:6px}}',
  ].join('\n');document.head.append(css);
  function touchCapable(){return seenTouch||navigator.maxTouchPoints>0||media.matches}
  function refresh(){root.classList.toggle('aq24-touch',touchCapable());root.classList.toggle('aq24-buttons',preferences.touchButtons===true);root.classList.toggle('aq24-large',preferences.largeControls===true);
@@ -122,6 +122,7 @@
   }return v
  };
  const oldTraining=trainingCopy;trainingCopy=function(){oldTraining();if(training&&touchCapable()){const copy=$('#training-copy');if(training.index===0)copy.textContent=preferences.touchButtons?'Hold an arrow to move.':'Drag the joystick left or right.';if(training.index===1)copy.textContent='Tap Jump to hop over obstacles.';if(training.index===2)copy.textContent='Tap Maya or Use when you are close.'}};
+ const oldPrompt=updatePrompt;updatePrompt=function(){oldPrompt();if(touchCapable()){const n=$('#hud-prompt'),text=n.textContent.replace(/^E\s*[· ]+\s*/,'Tap · ');if(text!==n.textContent)n.textContent=text}};
  const oldMission=updateMission;updateMission=function(){oldMission();if(touchCapable()){const n=$('#goal-text');n.textContent=n.textContent.replace(/Walk up and press E\.|Press E at the door\./g,'Move close, then tap.')}};
  const oldHud=roomHUD;roomHUD=function(){oldHud();if(room&&touchCapable()){const n=$('#aq-room-goal');n.textContent=n.textContent.replace('Press E or tap the adult.','Tap the adult or Use.');roomAction.textContent=roomAction.textContent.replace(/^E\s*·\s*/,'');if(roomAction.textContent==='INTERACT')roomAction.textContent='Use';const tip=$('#aq21-room-tip');if(tip)tip.textContent=preferences.touchButtons?'Hold an arrow to move. Tap an object to use it.':'Move with the joystick. Tap an object to use it.'}};
  // Dynamic tablet input, modal safety and rotation. Avoid continuous

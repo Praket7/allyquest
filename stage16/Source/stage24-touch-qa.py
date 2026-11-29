@@ -80,7 +80,11 @@ def input_sequence(p,ctx,browser,name,w,h):
  # Door: direct scene tap must enter via actual proximity gate.
  p.evaluate('ALLY_JOURNEY_QA.seedBoundary(25)');p.evaluate('ALLY_DEBUG.startLevel(25)')
  p.evaluate("""()=>{const w=ALLY_DEBUG.getWorld(),t=w.tasks.find(q=>q.id==='w02-01');for(const q of w.tasks)if(q.x<t.x)w.state.done.add(q.id);ALLY_DEBUG.forcePosition(t.x-55,567);ALLY_DEBUG.frame(0)}""")
- p.wait_for_timeout(200);pt=point(p,'w02-01');assert hit(p,pt['x'],pt['y'])=='scene',(name,'door obscured',pt)
+ # QA relocation is instantaneous, but the real camera eases toward the hero.
+ # Wait for the actual rendered door to be visible instead of using a stale
+ # camera coordinate from a fixed-duration sleep (especially in WebKit).
+ p.wait_for_function("""()=>{const q=ALLY_ROOM_QA.door('w02-01');return q&&q.x>12&&q.x<innerWidth-12&&document.elementFromPoint(q.x,q.y)?.id==='scene'}""")
+ pt=point(p,'w02-01');assert hit(p,pt['x'],pt['y'])=='scene',(name,'door obscured',pt)
  p.touchscreen.tap(pt['x'],pt['y'])
  p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()&&!ALLY_STAGE22_QA.input().busy')
  roomstick=p.locator('#aq24-room-stick');assert roomstick.is_visible()
@@ -134,17 +138,20 @@ def input_sequence(p,ctx,browser,name,w,h):
  if p.locator('dialog[open]').count():p.keyboard.press('Escape')
  p.wait_for_function("()=>!document.querySelector('dialog[open]')")
  p.locator('#aq-room-exit').tap();p.wait_for_function("()=>ALLY_DEBUG.getState().mode==='playing'&&!ALLY_STAGE22_QA.input().busy")
- assert stick.is_visible()
+ stick.wait_for(state='visible')
  # Rotation clears held contacts and redisplays controls in the other layout.
  sx,sy=center(stick);down(sx,sy);move(sx+stick.bounding_box()['width']*.3,sy)
  p.set_viewport_size({'width':h,'height':w})
  p.wait_for_timeout(180)
- up();release(p);assert stick.is_visible()
+ up();release(p);stick.wait_for(state='visible')
  # Button-based accessibility alternative and its existing movement code.
  p.locator('#settings-button').tap();p.locator('#aq24-touch-buttons').check()
  assert p.evaluate('ALLY_TOUCH_QA.buttons()')
  p.locator('#overlay [data-close]').tap()
- assert not stick.is_visible() and p.locator('[data-control=left]').is_visible()
+ stick.wait_for(state='hidden');left=p.locator('[data-control=left]');left.wait_for(state='visible')
+ x0=p.evaluate('ALLY_DEBUG.getActor().x');lx,ly=center(left);down(lx,ly)
+ p.wait_for_function('x=>ALLY_DEBUG.getActor().x<x-20',arg=x0);up();release(p)
+ assert not stick.is_visible() and left.is_visible()
  p.screenshot(path=str(Q/f'{browser}-{name}-buttons.png'))
  assert p.evaluate('ALLY_DEBUG.getState().unlocked')==26
  return {'profile':name,'browser':browser,'multitouch':bool(cdp),'directOutdoor':True,'directIndoor':True,'rotation':True,'fallback':True}
