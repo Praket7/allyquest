@@ -48,6 +48,9 @@ with sync_playwright() as pw:
  # then rotate without changing the physical world or quest state.
  p.set_viewport_size({'width':1366,'height':1024});p.evaluate('ALLY_JOURNEY_QA.seedBoundary(25)');p.evaluate('ALLY_DEBUG.startLevel(25)')
  p.evaluate("""()=>{const w=ALLY_DEBUG.getWorld(),t=w.tasks.find(q=>q.id==='w02-01');for(const q of w.tasks)if(q.x<t.x)w.state.done.add(q.id);ALLY_DEBUG.forcePosition(t.x-55,567);ALLY_DEBUG.frame(0)}""")
+ # Relocation is a QA setup operation; wait for the next live physics step to
+ # discover the nearby door before pressing the actual interaction key.
+ p.wait_for_function("()=>document.querySelector('#hud-prompt').textContent.includes('Enter')")
  p.keyboard.press('KeyE');p.wait_for_function('()=>!!ALLY_ROOM_QA.graph()&&!ALLY_STAGE22_QA.input().busy')
  node=p.evaluate('ALLY_ROOM_QA.graph().node')
  for w,h in [(1366,1024),(1024,1366),(844,390),(390,844)]:
