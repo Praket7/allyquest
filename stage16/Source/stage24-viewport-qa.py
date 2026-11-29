@@ -44,6 +44,23 @@ with sync_playwright() as pw:
    assert min(report['alpha'])==255,(i,w,h,report)
    if w==390 or i in [0,50,275]:shot(f'world-{i//25+1}-{w}x{h}')
    results.append({'level':i+1,'viewport':[w,h],'edgeAlphaMin':min(report['alpha'])})
+ # The old alpha-only checks could pass a solid sky band. Inspect actual
+ # image geometry on every Welcome Street painted backdrop (levels 6–25),
+ # including the reported level 8 and desktop viewport.
+ artwork=[]
+ p.evaluate("""()=>{const g=document.querySelector('#scene').getContext('2d'),orig=g.drawImage;window.aq24Draws=[];g.drawImage=function(im,...a){if(a.length===4&&im.naturalWidth>0){const m=this.getTransform(),[x,y,w,h]=a;window.aq24Draws.push({x:m.a*x+m.e,y:m.d*y+m.f,right:m.a*(x+w)+m.e,bottom:m.d*(y+h)+m.f,aspect:w/h,native:im.naturalWidth/im.naturalHeight})}return orig.call(this,im,...a)}}""")
+ for w,h in [(1525,780),(1280,720),(390,844),(1024,1366),(844,390),(2560,720)]:
+  p.set_viewport_size({'width':w,'height':h})
+  for i in range(5,25):
+   p.evaluate('i=>ALLY_JOURNEY_QA.seedBoundary(i)',i);p.evaluate('i=>ALLY_DEBUG.startLevel(i)',i)
+   p.wait_for_timeout(90)
+   p.evaluate("ALLY_DEBUG.manual(true)")
+   p.wait_for_function("""()=>{window.aq24Draws=[];ALLY_DEBUG.frame(0);return window.aq24Draws.length>0}""")
+   report=p.evaluate("""()=>{const c=document.querySelector('#scene'),v=ALLY_DEBUG.getView(),a=window.aq24Draws[0];return {draw:a,width:c.width,ground:(567+v.verticalPad)*c.height/v.ch}}""")
+   a=report['draw'];assert a['y']<=1 and a['x']<=1 and a['right']>=report['width']-1 and abs(a['bottom']-report['ground'])<=2 and abs(a['aspect']-a['native'])<.001,(i+1,w,h,report)
+   artwork.append({'level':i+1,'viewport':[w,h],**report})
+   if i==7:shot(f'library-level8-{w}x{h}')
+   p.evaluate("ALLY_DEBUG.manual(false)")
  # The interior renderer fills the same viewport; verify actual room entry,
  # then rotate without changing the physical world or quest state.
  p.set_viewport_size({'width':1366,'height':1024});p.evaluate('ALLY_JOURNEY_QA.seedBoundary(25)');p.evaluate('ALLY_DEBUG.startLevel(25)')
@@ -60,5 +77,5 @@ with sync_playwright() as pw:
  p.locator('#aq-room-exit').tap();p.wait_for_function("()=>ALLY_DEBUG.getState().mode==='playing'&&!ALLY_STAGE22_QA.input().busy")
  assert not errors,errors
  b.close()
-(Q/'results.json').write_text(json.dumps({'sha256':hashlib.sha256(H.read_bytes()).hexdigest(),'browser':engine,'exteriorSamples':results,'errors':errors},indent=2))
+(Q/'results.json').write_text(json.dumps({'sha256':hashlib.sha256(H.read_bytes()).hexdigest(),'browser':engine,'exteriorSamples':results,'artworkCoverage':artwork,'errors':errors},indent=2))
 print(f'{len(results)} exterior viewport samples passed',flush=True)

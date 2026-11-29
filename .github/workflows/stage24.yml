@@ -57,3 +57,15 @@ jobs:
             stage16/Source/qa-stage24-viewport/
             stage16/Ally_Quest_300.html
           retention-days: 14
+
+  source-bundle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive tracked repository source and assets
+        run: git archive --format=zip --prefix=allyquest/ -o allyquest-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage24-exact-source
+          path: allyquest-source.zip
+          retention-days: 14
