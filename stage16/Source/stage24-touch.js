@@ -90,17 +90,21 @@
  // rules, never teleports the player, and never collects an elevated pickup.
  let scenePress=null,lastSceneTap=0;
  const outdoorReady=()=>gameMode==='playing'&&!!world&&!!player&&!paused&&!dialog&&!roomBusy&&!aq22Modal()&&$('#overlay').classList.contains('hidden')&&!world.state.winning;
+ function outdoorTarget(e){
+  const b=c.getBoundingClientRect(),x=(e.clientX-b.left)/scale+cam,y=(e.clientY-b.top)/scale-verticalPad;
+  return world.tasks.filter(t=>!world.state.done.has(t.id)&&t.kind!=='pickup'&&Math.abs(t.x-x)<(isDoor(t)?86:t.kind==='npc'?54:65)&&y>=(isDoor(t)?342:(t.y??567)-150)&&y<=(t.y??567)+16).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]||null;
+ }
  c.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!outdoorReady()||scenePress)return;
-  scenePress={id:e.pointerId,x:e.clientX,y:e.clientY,world};try{c.setPointerCapture(e.pointerId)}catch{}
+  scenePress={id:e.pointerId,x:e.clientX,y:e.clientY,world,task:outdoorTarget(e)};try{c.setPointerCapture(e.pointerId)}catch{}
  },true);
  c.addEventListener('pointerup',e=>{
   const p=scenePress;if(p?.id!==e.pointerId)return;scenePress=null;lastSceneTap=performance.now();
   if(!outdoorReady()||p.world!==world||Math.hypot(e.clientX-p.x,e.clientY-p.y)>18)return;
   const b=c.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)return;
-  const x=(e.clientX-b.left)/scale+cam,y=(e.clientY-b.top)/scale-verticalPad;
-  const choices=world.tasks.filter(t=>!world.state.done.has(t.id)&&t.kind!=='pickup'&&Math.abs(t.x-x)<(isDoor(t)?86:t.kind==='npc'?54:65)&&y>=(isDoor(t)?342:(t.y??567)-150)&&y<=(t.y??567)+16).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
-  const t=choices[0];if(!t)return;
+  // Keep the target the finger initially touched, not a different object
+  // moving beneath the contact as the camera follows the hero.
+  const t=p.task;if(!t||world.state.done.has(t.id))return;
   if(Math.abs(player.x-t.x)<(isDoor(t)?140:120)&&Math.abs(player.y-(t.y??567))<120){reset(outStick);initAudio();interactTask(t)}
   else setPrompt('Move closer, then tap '+(t.kind==='npc'?(t.speaker||npcName(t)):'the object')+'.',2);
  },true);

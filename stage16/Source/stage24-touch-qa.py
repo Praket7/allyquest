@@ -17,6 +17,8 @@ def hit(p,x,y):
  return p.evaluate("([x,y])=>document.elementFromPoint(x,y)?.id", [x,y])
 def point(p,id):
  return p.evaluate("id=>{const t=ALLY_DEBUG.getWorld().tasks.find(q=>q.id===id),v=ALLY_DEBUG.getView(),b=document.querySelector('#scene').getBoundingClientRect();return {x:b.left+(t.x-v.cam)*v.scale,y:b.top+((t.y??567)-85+v.verticalPad)*v.scale}}",id)
+def settle_camera(p):
+ p.wait_for_function("""()=>{const v=ALLY_DEBUG.getView(),a=ALLY_DEBUG.getActor(),w=ALLY_DEBUG.getWorld();const look=Math.max(-58,Math.min(75,a.vx*.23)),want=Math.max(0,Math.min(w.width-v.cw,a.x-v.cw*(v.cw<780?.24:.34)+look));return Math.abs(v.cam-want)<4}""")
 def release(p):
  p.wait_for_function("()=>ALLY_TOUCH_QA.stick().every(s=>s.id===null)")
  assert not p.evaluate("ALLY_DEBUG.getInputs().touch.left || ALLY_DEBUG.getInputs().touch.right")
@@ -69,7 +71,7 @@ def input_sequence(p,ctx,browser,name,w,h):
  release(p)
  # Real direct NPC tap; isolate at reachable distance to avoid unrelated
  # platforming and confirm it opens the actual story, not a debug dialog.
- p.evaluate("()=>{ALLY_DEBUG.forcePosition(350,567);ALLY_DEBUG.frame(0)}");p.wait_for_timeout(150)
+ p.evaluate("()=>{ALLY_DEBUG.forcePosition(350,567);ALLY_DEBUG.frame(0)}");settle_camera(p)
  pt=point(p,'maya');assert 0<pt['x']<w and 0<pt['y']<h,(name,pt)
  assert hit(p,pt['x'],pt['y'])=='scene',(name,'NPC obscured',pt,hit(p,pt['x'],pt['y']))
  p.touchscreen.tap(pt['x'],pt['y']);p.wait_for_function('()=>ALLY_DEBUG.getState().dialog')
@@ -80,6 +82,7 @@ def input_sequence(p,ctx,browser,name,w,h):
  # Door: direct scene tap must enter via actual proximity gate.
  p.evaluate('ALLY_JOURNEY_QA.seedBoundary(25)');p.evaluate('ALLY_DEBUG.startLevel(25)')
  p.evaluate("""()=>{const w=ALLY_DEBUG.getWorld(),t=w.tasks.find(q=>q.id==='w02-01');for(const q of w.tasks)if(q.x<t.x)w.state.done.add(q.id);ALLY_DEBUG.forcePosition(t.x-55,567);ALLY_DEBUG.frame(0)}""")
+ settle_camera(p)
  # QA relocation is instantaneous, but the real camera eases toward the hero.
  # Wait for the actual rendered door to be visible instead of using a stale
  # camera coordinate from a fixed-duration sleep (especially in WebKit).
