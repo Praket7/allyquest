@@ -45,5 +45,9 @@ with tempfile.TemporaryDirectory() as d:
  s=s.replace("let progress=loadJSON(storeKey,", "try{const raw=localStorage.getItem(storeKey);if(raw){const v=JSON.parse(raw);if(!v||typeof v.completed!=='object'||!v.completed||Array.isArray(v.completed))throw Error('invalid save')}}catch{try{const backup=localStorage.getItem('allyquest.progress.recovery.v1'),v=JSON.parse(backup||'null');if(v&&v.completed&&typeof v.completed==='object'&&!Array.isArray(v.completed))localStorage.setItem(storeKey,backup)}catch{}}\nlet progress=loadJSON(storeKey,",1)
  s=s.replace("localStorage.setItem(storeKey,JSON.stringify(progress));aq22SaveFailed=false", "localStorage.setItem(storeKey,JSON.stringify(progress));aq22SaveFailed=false;try{localStorage.setItem('allyquest.progress.recovery.v1',JSON.stringify(progress))}catch{}",1)
  # Legacy effects remain on the effects channel; never change other builds.
+ patch("g.gain.exponentialRampToValueAtTime(kind==='foot'?.014:.035,n+.012)","g.gain.exponentialRampToValueAtTime(Math.max(.0001,(kind==='foot'?.014:.035)*preferences.effectsVolume/100),n+.012)")
+ patch("g.gain.exponentialRampToValueAtTime(.045,t+.01)","g.gain.exponentialRampToValueAtTime(Math.max(.0001,.045*preferences.effectsVolume/100),t+.01)")
+ # Carry artwork stays closer to the approved upright sprite's hands.
+ patch("r.face*h*(walking?.20:.29)","r.face*h*((walking||aq21Core.includes(r.hero))?.20:.29)")
  s=s.replace("gain.gain.exponentialRampToValueAtTime(kind==='bounce'?.065:.026,now+.02)", "gain.gain.exponentialRampToValueAtTime(Math.max(.0001,(kind==='bounce'?.065:.026)*(Number.isFinite(preferences.effectsVolume)?preferences.effectsVolume/100:1)),now+.02)",1)
  out.write_text(s);print(out,hashlib.sha256(out.read_bytes()).hexdigest())

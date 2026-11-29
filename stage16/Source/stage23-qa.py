@@ -34,6 +34,20 @@ try:
   p.locator('#map-settings').click()
   p.locator('#aq23-musicVolume').fill('0');p.locator('#aq23-effectsVolume').fill('35')
   assert p.evaluate('ALLY_STAGE23_QA.audio()')==[0,35]
+  # Capture actual Web Audio gain-node creation, not just preference values.
+  assert p.evaluate('ALLY_STAGE23_QA.audioReady()')
+  p.evaluate("""()=>{window.aq23TestGains=[];const proto=(window.AudioContext||window.webkitAudioContext).prototype,create=proto.createGain;proto.createGain=function(...a){const g=create.apply(this,a);window.aq23TestGains.push(g);return g}}""")
+  p.evaluate('ALLY_STAGE23_QA.probeEffects()')
+  assert p.evaluate('aq23TestGains.length')==3
+  p.evaluate('ALLY_STAGE22_LIFE_QA.probeMusic()')
+  assert p.evaluate('aq23TestGains.length')==3,'Music at zero should create no gain node'
+  p.locator('#aq23-effectsVolume').fill('0');p.locator('#aq23-musicVolume').fill('100')
+  p.evaluate('aq23TestGains=[];ALLY_STAGE23_QA.probeEffects()')
+  assert p.evaluate('aq23TestGains.length')==0,'All legacy effects must respect zero volume'
+  p.evaluate('ALLY_STAGE22_LIFE_QA.probeMusic()')
+  assert p.evaluate('aq23TestGains.length')==1,'Music must still play with effects muted'
+  p.locator('#aq23-musicVolume').fill('0');p.locator('#aq23-effectsVolume').fill('35')
+  results.append('Independent audio channels verified using actual Web Audio gain-node creation')
   p.screenshot(path=str(Q/'settings-desktop.png'))
   p.locator('#aq23-save-open').click()
   assert p.locator('#aq23-import').is_enabled()

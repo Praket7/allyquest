@@ -452,6 +452,6 @@
   arcs:()=>arcs.map(a=>({title:a[0],chapters:a[1].length})),target:()=>guidance.target,
   guideVisible:()=>!marker.hidden,club:()=>visit&&({activity:visit.activity?.id||null,step:visit.step,carry:visit.carry,x:visit.x,y:visit.y,target:currentTarget()}),
   earned:()=>earnedDecor().map(a=>a.i),decor:()=>selectedDecor().map(a=>a.i),projects:()=>saved.projects.slice(),finish:()=>saved.finish,
-  cache:()=>({builds:aq23CacheBuilds,hits:aq23CacheHits,allocated:!!aq23ClubBackdrop,bytes:aq23ClubBackdrop?aq23ClubBackdrop.width*aq23ClubBackdrop.height*4:0}),music:()=>scores.map(a=>a.join(',')),emergencyBonus:()=>bonus.hidden
+  probeMusic:()=>tone(60,.16,.009,'sine',0,'music'),cache:()=>({builds:aq23CacheBuilds,hits:aq23CacheHits,allocated:!!aq23ClubBackdrop,bytes:aq23ClubBackdrop?aq23ClubBackdrop.width*aq23ClubBackdrop.height*4:0}),music:()=>scores.map(a=>a.join(',')),emergencyBonus:()=>bonus.hidden
  };
 }

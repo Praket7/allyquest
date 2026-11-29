@@ -12,3 +12,5 @@ Research: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibilit
 Second iteration: simplified recovery modal (advanced text collapsed, sticky close), chapter-level Settings, matching scene-native guidance during opt-in exploration, shorter direct nonmedical physical steps for classroom, science, painting and fairground. Required choices, final adult reviews and emergency exclusions remain unchanged. Backup now includes existing field notes, with no campaign gating based on them.
 
 Third iteration: core character room animation uses approved whole-character frames only, upright carrying and a bounded work bend, with reduced-motion behavior. The clubhouse background cache is lazily allocated and its pixel storage released on close. QA reports standalone bytes, headless navigation load time and cache reuse/release counters; these are not physical-device speed guarantees.
+
+Fourth iteration: independent audio sliders now also govern legacy room foley and rhythm-station sounds; zero-volume checks inspect actual Web Audio gain-node creation. Carrying artwork is positioned closer to the upright core hero.
