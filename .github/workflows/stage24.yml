@@ -44,11 +44,16 @@ jobs:
         env:
           AQ_TOUCH_BROWSERS: ${{ matrix.browser }}
         run: python stage24-touch-qa.py
+      - name: Audit full-viewport scenery and rotation
+        env:
+          AQ_TOUCH_BROWSERS: ${{ matrix.browser }}
+        run: python stage24-viewport-qa.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: stage24-touch-${{ matrix.browser }}
           path: |
             stage16/Source/qa-stage24/
+            stage16/Source/qa-stage24-viewport/
             stage16/Ally_Quest_300.html
           retention-days: 14
