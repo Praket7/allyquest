@@ -65,7 +65,7 @@
  marker.innerHTML='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="#315f55" stroke="#ffe4a0" stroke-width="2.5"/><path d="M18 7 L27 19 L21.4 19 L21.4 28 L14.6 28 L14.6 19 L9 19 Z" fill="#fff0b9"/></svg><span></span>';
  document.body.append(marker);
  const hint=el('div','','');hint.id='aq22-help-hint';hint.hidden=true;$('#aq-room-goal').after(hint);
- let guidance={key:'',since:0,last:0,shown:false,target:null},lastGuidePaint=0;
+ let guidance={key:'',since:0,last:0,shown:false,target:null,position:null},lastGuidePaint=0;
  const blocked=()=>!!document.querySelector('dialog[open]')||roomBusy||!$('#overlay').classList.contains('hidden');
  function guideTarget(){
   if(gameMode==='room'&&room){
@@ -85,7 +85,7 @@
    let x=hit?.x??sx(obj.wx,obj.wz),y=hit?hit.y-hit.h-16:sy(obj.wz)-50;
    if(id==='exit'){x=sx(90,0);y=FLOOR-257}
    const name=id==='exit'?'Exit door':hit?.o.label||obj?.label||'Next object';
-   return {key:'r:'+r.task.id+':'+(r.trace?.graph?.node||r.step)+':'+id+':'+(r.carry||''),id,name,x:rect.left+(x-roomLayout.cam)*roomLayout.s,y:rect.top+y*vs,rect,near:id==='exit'?aq21KeyboardExit():nearSpatial(obj||hit.o),room:true};
+   return {key:'r:'+r.task.id+':'+(r.trace?.graph?.node||r.step)+':'+id+':'+(r.carry||''),id,name,x:rect.left+roomLayout.x+(x-roomLayout.cam)*roomLayout.s,y:rect.top+roomLayout.y+y*vs,rect,near:id==='exit'?aq21KeyboardExit():nearSpatial(obj||hit.o),room:true};
   }
   if(gameMode==='playing'&&world&&player&&!training&&!paused&&!dialog&&preferences.directions!==false){
    let t=world.tasks.find(t=>!world.state.done.has(t.id));
@@ -98,7 +98,11 @@
  }
  function guide(now){
   if(now-lastGuidePaint<100)return;lastGuidePaint=now;
-  const t=blocked()?null:guideTarget();
+  const suspended=blocked()||gameMode==='playing'&&(paused||dialog||training)||document.hidden;
+  const t=suspended?null:guideTarget();
+  if(suspended){guidance.key='';guidance.position=null;guidance.since=now;marker.hidden=true;hint.hidden=true;guidance.target=null;return}
+  const pos=room?{key:room.task.id,x:room.x,y:room.z}:gameMode==='playing'&&player?{key:world.id,x:player.x,y:player.y}:null;
+  if(pos&&(!guidance.position||pos.key!==guidance.position.key||Math.hypot(pos.x-guidance.position.x,pos.y-guidance.position.y)>8)){guidance.position=pos;guidance.since=now}
   if(!t){marker.hidden=true;guidance.target=null;const r=room,n=r&&graphFor(r)?.nodes[r.trace?.graph?.node];if(!blocked()&&r&&n?.edges?.length>1&&festival.guided!==false&&preferences.directions!==false){const key='choice:'+r.task.id+':'+r.trace.graph.node;if(guidance.key!==key){guidance.key=key;guidance.since=now}hint.hidden=now-guidance.since<8000;if(!hint.hidden)hint.textContent='Start with a highlighted object, or ask the adult for help.'}else hint.hidden=true;return}
   if(t.key!==guidance.key){guidance.key=t.key;guidance.since=now;guidance.last=now}
   guidance.target=t.id;
@@ -292,7 +296,7 @@
   else {objText.textContent=t.kind==='pick'?'Pick up '+t.name+'.':t.kind==='find'?'Find the '+t.name+'.':t.kind==='kick'?'Aim at the '+t.aim+' from the kick line.':'Bring '+visit.carry+' to the '+t.name+'.';detail.textContent=(visit.step+1)+' of 3 · Walk or tap the target. Press E to act.'}
   control.replaceChildren();
   if(visit.activity){
-   const b=button(t?(t.kind==='pick'?'Pick up':t.kind==='find'?'Collect':t.kind==='kick'?'Kick at '+t.aim:'Place'):'Return to clubhouse',()=>{if(!t){setActivity(null);return}walkTo(t.x,t.y,true)},'club-primary');b.id='aq22-club-action';control.append(b,button('Stop activity',()=>setActivity(null)));
+   const b=button(t?(t.kind==='pick'?'Pick up':t.kind==='find'?'Collect':t.kind==='kick'?'Kick at '+t.aim:'Place'):'Return to clubhouse',()=>{if(!t){setActivity(null);return}if(visit.ballFlight)return;walkTo(t.x,t.y,true)},'club-primary');b.id='aq22-club-action';control.append(b,button('Stop activity',()=>setActivity(null)));
   }else{
    control.append(button('Talk to friend',()=>{walkTo(visit.friendX-38,visit.friendY,false);visit.chat=visit.friend==='maya'?'Maya: I love the art corner. Let’s make something!':visit.friend==='leo'?'Leo: I’m practicing my passes. Want to try?':'Ari: I’ve got an idea for a paper model!';detail.textContent=visit.chat}),button('Change room color',()=>{saved.finish=(saved.finish+1)%finishes.length;saveClub();detail.textContent=finishes[saved.finish];drawClub(performance.now())}));
    const dec=earnedDecor();
@@ -306,7 +310,7 @@
   showTargets();drawClub(performance.now());
  }
  function walkTo(x,y,act=false){
-  if(!visit||!club.open)return;
+  if(!visit||!club.open||visit.ballFlight&&act)return;
   visit.destination={x:Math.max(52,Math.min(848,x)),y:Math.max(248,Math.min(468,y))};visit.pending=act;
   if(preferences.reducedMotion||Math.hypot(x-visit.x,y-visit.y)<6){visit.x=visit.destination.x;visit.y=visit.destination.y;visit.destination=null;if(act){visit.pending=false;perform()}}
  }
@@ -372,7 +376,7 @@
   // Warm, low-profile rug. It is floor art, not an invisible obstacle.
   if(!mode){ellipse(448,383,180,72,'#6d5c4429');ellipse(448,380,176,70,'#c5ad87');ellipse(448,380,164,62,'#e2d4ae');ellipse(448,380,148,53,'#9bb8a4');ellipse(448,380,138,46,'#d9d5b2');cc.save();cc.beginPath();cc.ellipse(448,380,138,46,0,0,2*Math.PI);cc.clip();cc.fillStyle=grain;cc.fillRect(307,332,282,96);for(let j=0;j<18;j++)line(315,337+j*5,585,337+j*5,'#798d6b23',.9);cc.restore();for(let j=0;j<16;j++){const a=j/16*Math.PI*2;ellipse(448+Math.cos(a)*155,380+Math.sin(a)*57,4,2,'#547e7355')}}
   const friendY=mode==='coop'?241:visit.friendY;
-  const moving=!!visit.destination;
+  const moving=!!visit.destination||visit.keyboardMoving;
   const heroPose=moving?[1,2,3,2][Math.floor(visit.stride/21)%4]:visit.carry?7:0;
   const fX=mode==='coop'?695:visit.friendX;
   const actors=[{who:visit.friend,x:fX,y:friendY,h:103,pose:visit.friendMoving?[1,2,3,2][Math.floor(visit.friendStride/21)%4]:0,face:visit.friendFace},{who:visit.hero,x:visit.x,y:visit.y,h:114,pose:heroPose,face:visit.face}].sort((a,b)=>a.y-b.y);
@@ -389,6 +393,7 @@
   if(!club.open||!visit)return;
   const dt=Math.min(.06,Math.max(0,(now-clubLast)/1000));clubLast=now;
   let dx=(clubKeys.has('ArrowRight')||clubKeys.has('KeyD')?1:0)-(clubKeys.has('ArrowLeft')||clubKeys.has('KeyA')?1:0),dy=(clubKeys.has('ArrowDown')||clubKeys.has('KeyS')?1:0)-(clubKeys.has('ArrowUp')||clubKeys.has('KeyW')?1:0);
+  visit.keyboardMoving=!!(dx||dy);
   if(dx||dy){visit.destination=null;visit.pending=false;const n=Math.hypot(dx,dy);visit.x=Math.max(52,Math.min(848,visit.x+dx/n*260*dt));visit.y=Math.max(248,Math.min(468,visit.y+dy/n*260*dt));if(dx)visit.face=Math.sign(dx);visit.stride+=dt*260}
   else if(visit.destination){const d=visit.destination,x=d.x-visit.x,y=d.y-visit.y,n=Math.hypot(x,y),step=Math.min(n,300*dt);if(n>0){visit.x+=x/n*step;visit.y+=y/n*step;visit.stride+=step;if(Math.abs(x)>1)visit.face=Math.sign(x)}if(n<=step+.01){visit.destination=null;if(visit.pending){visit.pending=false;perform()}}}
   // Friendly visitor has independent destinations and an idle dwell.
@@ -417,12 +422,17 @@
  function closeClub(){if(club.open)club.close()}
  club.querySelector('#aq22-club-close').onclick=closeClub;
  club.addEventListener('close',()=>{cancelAnimationFrame(clubFrame);visit=null;clubKeys.clear();clubPointer=null;clearInputs();if(clubCaller?.isConnected)clubCaller.focus({preventScroll:true})});
- club.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','KeyE'].includes(e.code)&&e.target===cv){e.preventDefault();e.stopPropagation();if(e.code==='KeyE'&&!e.repeat){perform();return}clubKeys.add(e.code)}});
+ club.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD','KeyE'].includes(e.code)&&e.target===cv){e.preventDefault();e.stopPropagation();if(e.code==='KeyE'){if(!e.repeat)perform();return}clubKeys.add(e.code)}});
  club.addEventListener('keyup',e=>clubKeys.delete(e.code));
- window.addEventListener('blur',()=>{clubKeys.clear();clubPointer=null});
- cv.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;clubPointer=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch{}});
- cv.addEventListener('pointercancel',()=>{clubPointer=null});
- cv.addEventListener('pointerup',e=>{if(clubPointer!==e.pointerId)return;clubPointer=null;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*900/b.width,y=(e.clientY-b.top)*500/b.height,t=currentTarget();if(t?.kind==='kick'&&y<270){
+ const cancelClubInput=()=>{clubKeys.clear();clubPointer=null;if(visit){visit.destination=null;visit.pending=false;visit.keyboardMoving=false}};
+ window.addEventListener('blur',cancelClubInput);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelClubInput()});
+ cv.addEventListener('blur',()=>{clubKeys.clear();if(visit)visit.keyboardMoving=false});
+ cv.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||clubPointer||!visit)return;clubPointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch{}});
+ for(const ev of ['pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>{if(clubPointer?.id===e.pointerId)clubPointer=null});
+ cv.addEventListener('pointerup',e=>{const press=clubPointer;if(press?.id!==e.pointerId)return;clubPointer=null;if(!visit||!club.open)return;
+  const b=cv.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom||Math.hypot(e.clientX-press.x,e.clientY-press.y)>18)return;
+  const x=(e.clientX-b.left)*900/b.width,y=(e.clientY-b.top)*500/b.height,t=currentTarget();if(t?.kind==='kick'&&y<270){
    const aim=sportsSpots.findIndex(([X,Y])=>Math.hypot(x-X,y-Y)<65);
    if(aim===visit.step){walkTo(t.x,t.y,true)}
    else if(aim>=0){detail.textContent='Try the '+t.aim+'. No rush.'}

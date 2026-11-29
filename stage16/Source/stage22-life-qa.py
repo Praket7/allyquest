@@ -25,6 +25,23 @@ with sync_playwright() as pw:
  assert p.locator('#aq22-club').evaluate('(e)=>e.scrollHeight<=e.clientHeight+3')
  assert p.evaluate('ALLY_STAGE22_LIFE_QA.earned().length')==0
  p.screenshot(path=str(Q/'01-fresh-clubhouse.png'))
+ # Reproduce pointer capture release outside and keyboard focus-loss cases.
+ p.locator('#aq22-club [data-activity=build]').click()
+ cv=p.locator('#aq22-club canvas')
+ start=p.evaluate('ALLY_STAGE22_LIFE_QA.club()')
+ r=cv.bounding_box()
+ p.mouse.move(r['x']+r['width']*.3,r['y']+r['height']*.7)
+ p.mouse.down();p.mouse.move(r['x']-10,r['y']+r['height']*.7);p.mouse.up()
+ p.wait_for_timeout(450)
+ after=p.evaluate('ALLY_STAGE22_LIFE_QA.club()')
+ assert abs(start['x']-after['x'])<2 and abs(start['y']-after['y'])<2 and after['carry'] is None
+ cv.focus();p.keyboard.down('ArrowRight');p.wait_for_timeout(200)
+ p.locator('#aq22-club-action').focus();p.wait_for_timeout(100)
+ after=p.evaluate('ALLY_STAGE22_LIFE_QA.club()');p.wait_for_timeout(350)
+ final=p.evaluate('ALLY_STAGE22_LIFE_QA.club()');p.keyboard.up('ArrowRight')
+ assert after['x']>start['x'] and abs(final['x']-after['x'])<2
+ p.locator('#aq22-club button',has_text='Stop activity').click()
+ results.append('Cancelled release outside canvas and keyboard focus loss do not move player')
  def target():return p.evaluate('ALLY_STAGE22_LIFE_QA.club().target')
  def state():return p.evaluate('ALLY_STAGE22_LIFE_QA.club()')
  def tap(x,y):
