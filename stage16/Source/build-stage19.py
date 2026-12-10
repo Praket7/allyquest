@@ -149,6 +149,10 @@ with tempfile.TemporaryDirectory() as d:
         + (P / "adventure-life.js").read_text()
         + "\n"
         + (P / "release-polish.js").read_text()
+        + "\n"
+        + (P / "touch-controls.js").read_text()
+        + "\n"
+        + (P / "responsive-viewport.js").read_text()
         + "\nsetup();\nfinishBoot21();\n})();",
     )
     patch(
@@ -173,6 +177,25 @@ with tempfile.TemporaryDirectory() as d:
         .replace("/31 charms", "/306 charms")
     )
     s = apply_stability(s)
+    # Extend only rendering, not physical terrain or collision bounds.
+    patch(
+        "const span=640,start=Math.max(0,Math.floor(cam/span)-1),end=Math.ceil((cam+cw+span)/span);",
+        "const span=640,start=Math.max(0,Math.floor(cam/span)-1),end=Math.ceil((cam+cw+span)/span);\n const tr=c.getTransform(),visibleBottom=(c.canvas.height-tr.f)/tr.d,groundHeight=Math.max(500,visibleBottom-groundY+4);",
+    )
+    patch(
+        "if(x<-span||x>cw+span||x>world.width+80)continue;",
+        "if(x<-span||x>cw+span)continue;",
+    )
+    patch("groundY,span,500);", "groundY,span,groundHeight);")
+    patch(
+        "round(c,x,549,g.w,550,0,",
+        "round(c,x,549,g.w,Math.max(550,visibleBottom-549+4),0,",
+    )
+    # A separate thumb may hold the joystick while a second finger taps an object.
+    patch(
+        "if(!room||roomBusy||roomPointer||e.button!==0||!e.isPrimary||document.querySelector('dialog[open]'))return;",
+        "if(!room||roomBusy||roomPointer||e.button!==0||document.querySelector('dialog[open]'))return;",
+    )
     # Keep recovery alongside the legacy save key, without changing the older builds.
     s = s.replace(
         "let progress=loadJSON(storeKey,",

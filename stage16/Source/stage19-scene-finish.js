@@ -5,7 +5,7 @@ if(compiledPack.worlds?.length===12){
  for(const [k,v] of Object.entries(AQ_SCENIC_ART))game.style.setProperty('--scenic-'+k,'url("'+v+'")');
  for(const [k,v] of Object.entries(AQ_COUNTER_ART))game.style.setProperty('--counter-'+k,'url("'+v+'")');
  const css=document.createElement('style');css.id='aq-scene-finish';css.textContent=`
- #home #home-stage .cin-home-art{background:linear-gradient(90deg,transparent 39%,#30223836 63%,#39233157),var(--scenic-title) left center/cover no-repeat!important}
+ #home #home-stage .cin-home-art{background:linear-gradient(90deg,transparent 43%,#30223824 63%,#39233148),var(--scenic-title) left center/cover no-repeat!important}
  #home #home-stage .cin-home-menu{inset:7% 6% 6% auto!important;width:40%!important;height:auto!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:clamp(6px,1.5vh,17px)!important;pointer-events:auto!important}
  #home #home-stage .cin-logo{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;display:block!important;font:italic 700 clamp(38px,5.8vw,105px)/.96 Georgia,serif!important;letter-spacing:-.055em!important;color:#fff6d5!important;text-shadow:0 2px #c18936,0 4px 8px #332337,0 8px 24px #362334!important;margin:0 0 2.2vh!important;transform:none!important;white-space:nowrap}
  #home #home-stage .cin-logo span{display:inline!important;color:#fff6d5!important;text-shadow:inherit!important}#home #home-stage .cin-logo i{font-size:.48em;vertical-align:super;color:#ffd76c;margin-left:.15em}
@@ -69,13 +69,14 @@ if(compiledPack.worlds?.length===12){
  .aqd.ref-food .aqd-footer small{color:#fff5e2!important;text-shadow:none!important}
  }
  @media(max-aspect-ratio:4/5){
- #home #home-stage .cin-home-art{background:linear-gradient(transparent 20%,#392c3233 38%,#392c32ed 69%),var(--scenic-title) left top/auto 66% no-repeat,#392c32!important}
+ #home #home-stage .cin-home-art{background:linear-gradient(180deg,transparent 12%,#392c3238 35%,#392c32c7 67%,#392c32de 100%),var(--scenic-title) 10% center/cover no-repeat,#392c32!important}
  #home #home-stage .cin-home-menu{inset:auto 5% 5% 5%!important;width:90%!important;gap:7px!important}
  #home #home-stage .cin-logo{font-size:clamp(38px,11vw,64px)!important;margin:0 0 6px!important}
  #home #home-stage .cin-home-menu .home-hotspot{width:88%!important;min-height:44px!important;font-size:18px!important}
  #home #home-stage .cin-home-menu .cin-minor .home-hotspot{font-size:12px!important;min-height:38px!important}
  #home #aq17-guide-home{top:10px!important;bottom:auto!important}
- #map.aqj .aqj-adventure.cin-welcome,#map.aqj .aqj-adventure.cin-market{background-position:left top!important;background-size:auto 60%!important;background-color:#765139!important}
+ #map.aqj .aqj-adventure.cin-market{background-position:left top!important;background-size:auto 60%!important;background-color:#765139!important}
+ #map.aqj .aqj-adventure.cin-welcome{background:linear-gradient(180deg,transparent 16%,#583c2920 42%,#553c298c 100%),var(--scenic-title) 10% center/cover no-repeat!important;background-attachment:scroll!important}
  #overlay.cin-complete .panel .cin-end-art{background:linear-gradient(transparent 25%,#6c493a66 53%,#6c493a),var(--scenic-complete) left top/auto 63% no-repeat,#6c493a!important}
  }
  @media(prefers-reduced-motion:reduce){#home #home-stage .home-hotspot{transition:none!important;transform:none!important}}
