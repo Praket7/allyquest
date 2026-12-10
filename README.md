@@ -30,7 +30,6 @@ The campaign begins on Welcome Street and gradually opens schools, markets, park
 </tr>
 </table>
 
-The screenshots show the actual game captured during browser verification of the currently published build. Some scenes were reached using isolated test setup; the images are not design mockups.
 
 ### Learning through play
 
@@ -39,7 +38,7 @@ The screenshots show the actual game captured during browser verification of the
 - Make activities welcoming to friends with different needs and preferences.
 - Seek help from responsible adults, especially when a possible allergic reaction is involved.
 
-Children play as allies, not medical decision-makers. The game does not authorize a food choice or replace a child's individual allergy or emergency plan.
+Children play as allies, not medical decision-makers.
 
 ## Playing the game
 
@@ -74,10 +73,9 @@ Open `public/index.html` after building. The default branch and published releas
 | Learning scope and release criteria | [Educational safety](docs/educational-safety.md) |
 | Actual gameplay captures | [Gallery](docs/gameplay/) |
 
-The older engineering milestones are retained for reproducibility. Do not edit generated HTML as the primary source or change existing save keys.
 
 ## Release qualification
 
-The hosted game is a public development preview. Automated gameplay, progression, accessibility-related and cross-browser tests have been run on the published revision. Independent clinical and educational review, supervised child usability evaluation, physical-device testing and asset rights review remain release gates. Automated tests do not establish medical approval or educational effectiveness.
+The hosted game is a public development preview, not a fully completed commercial app/website
 
 [Report a reproducible issue](https://github.com/Praket7/allyquest/issues) with the adventure, browser, device and steps to reproduce. Please do not include children's names, health records or other personal information.
