@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),s=require('./stage17-learning.js');let n=0;const check=(label,fn)=>{fn();n++;console.log('PASS '+label)};
+const assert=require('node:assert/strict'),s=require('./learning-assessments.js');let n=0;const check=(label,fn)=>{fn();n++;console.log('PASS '+label)};
 check('Six distinct learning objectives',()=>assert.equal(new Set(s.topics.map(t=>t.id)).size,6));
 check('All eleven rooms map to supported learning objectives',()=>{const p=require('./content.json');assert.deepEqual(Object.keys(s.roomTopics).sort(),Object.keys(p.rooms).sort());for(const a of Object.values(s.roomTopics))for(const id of a)assert(s.topics.some(t=>t.id===id))});
 check('Parallel forms are different scenarios with three choices each',()=>{for(const t of s.topics){assert.notEqual(t.a[0],t.b[0]);for(const f of ['a','b']){assert.equal(t[f][1].length,3);assert(t[f][2]>=0&&t[f][2]<3)}}});

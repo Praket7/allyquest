@@ -1,0 +1,6 @@
+/public/
+/.netlify/
+/.venv/
+__pycache__/
+*.pyc
+.DS_Store
