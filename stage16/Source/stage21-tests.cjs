@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const path=require('node:path');
 const root=__dirname,pack=JSON.parse(fs.readFileSync(path.join(root,'ally-quest-300.json'),'utf8'));
-const source=fs.readFileSync(path.join(root,'stage21-physical-play.js'),'utf8');
+const source=fs.readFileSync(path.join(root,'physical-interactions.js'),'utf8');
 const regions=[...source.matchAll(/^  (\d+):\{mode:'([^']+)',title:'([^']+)'/gm)]
  .map(m=>({world:Number(m[1]),mode:m[2],title:m[3]}));
 assert.equal(regions.length,11,'Each new world must have an implemented activity');
@@ -23,7 +23,7 @@ for(const [i,l] of pack.levels.entries()){
  }
 }
 assert.equal(immediate,10,'Never add a puzzle before emergency help');
-for(const file of ['stage21-architecture.js','stage21-actors.js','stage21-physical-play.js']){
+for(const file of ['venue-architecture.js','character-animation.js','physical-interactions.js']){
  const js=fs.readFileSync(path.join(root,file),'utf8');
  new Function(js);
  assert(!/fetch\(|XMLHttpRequest|import\(/.test(js),'World art must work offline: '+file);

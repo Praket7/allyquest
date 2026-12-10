@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync(__dirname+'/stage18-label-detective.js','utf8').split('if(compiledPack.levels.length>6)')[0];
+const source=fs.readFileSync(__dirname+'/ingredient-investigation.js','utf8').split('if(compiledPack.levels.length>6)')[0];
 const api=vm.runInNewContext(source+'\nAQLabelCases;');
 const expected={'bakery-order':{oat:'candidate',berry:'conflict',vanilla:'conflict',mystery:'hold'},'recipe-revision':{plain:'candidate',cheese:'conflict',garden:'conflict',batch:'hold'},'market-stall':{salt:'candidate',chili:'conflict',nut:'conflict',rice:'hold',loose:'hold'}};
 let n=0;
