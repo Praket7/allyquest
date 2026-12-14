@@ -90,6 +90,62 @@ if (compiledPack.levels.length > 6) {
     }
     rx.restore();
   };
+  const oldWall18=wallArt;
+  wallArt=function(p,t){
+    oldWall18(p,t);const k=p[0],accent=p[3];
+    rx.save();
+    // Architectural bounce light and surface-mounted fittings; never fake food labels.
+    for(const x of [436,1050]){
+      let g=rx.createRadialGradient(x,31,2,x,122,178);
+      g.addColorStop(0,'#fff8de4f');g.addColorStop(.45,'#fff8de16');g.addColorStop(1,'#fff8de00');
+      rx.fillStyle=g;rx.fillRect(x-180,18,360,235);
+      aqRounded(x-44,18,88,7,'#fae9c7','#ab9278',4);
+      aqEllipse(x,28,27,4,'#fff7e1','#b39b79');
+    }
+    if(k==='science'){
+      // Recognizable (empty) glassware in a locking preparation bay.
+      for(let j=0;j<5;j++){
+        const x=822+j*54;
+        aqRounded(x-11,139-(j%2)*6,22,32,'#d4eef0','#779ea9',5);
+        aqRounded(x-7,149-(j%2)*6,14,13,j%2?'#c7cde3':'#b7d3c3','#648c9a',3);
+        aqLine(x-7,140-(j%2)*6,x+7,140-(j%2)*6,'#f9ffffd0',1.5);
+      }
+    } else if(k==='band'){
+      for(const x of [282,1084]){
+        rx.save();rx.translate(x,185);rx.strokeStyle='#e6c58b';rx.lineWidth=5;rx.lineCap='round';
+        rx.beginPath();rx.moveTo(-12,-31);rx.bezierCurveTo(-33,-40,-25,-61,-3,-64);
+        rx.bezierCurveTo(18,-68,27,-43,13,-27);rx.stroke();
+        aqEllipse(13,-27,8,12,'#f5d899','#ae7f48');rx.restore();
+      }
+    } else if(k==='gym'){
+      for(const x of [306,345,384]){
+        aqEllipse(x,245,15,15,['#f7ce8d','#b7d1cf','#dba68d'][(x/39|0)%3],'#667e8b');
+        aqLine(x-9,245,x+9,245,'#435a69',1.2);
+      }
+    } else if(k==='classroom'){
+      for(let i=0;i<4;i++){
+        const x=275+i*40;
+        aqRounded(x,207,29,10,['#b9c6cc','#e3bd8c','#a5bda6','#c7b5d0'][i],'#74878e',3);
+        aqLine(x+5,210,x+23,210,'#fffef5c7',1);
+      }
+    } else if(k==='factory'){
+      for(let j=0;j<6;j++){
+        const x=546+j*54;
+        aqRounded(x,78,42,19,'#8bb7b3','#305962',4);
+        aqLine(x+6,85,x+36,85,'#f6faf0a8',1.5);
+        aqScrew(x+4,93);aqScrew(x+38,93);
+      }
+    } else if(k==='cafeteria'){
+      for(let j=0;j<3;j++){
+        let x=295+j*305;
+        aqRounded(x,175,189,5,'#cddeda','#62878b',2);
+        for(let i=0;i<3;i++)aqEllipse(x+39+i*61,175,12,3,'#edf0e7','#8ca7a8');
+      }
+    }
+    // Very subtle recess-edge occlusion instead of a dark vignette over characters.
+    aqRounded(0,296,1280,3,'#496b6e66','#132d3418',0);
+    rx.restore();
+  };
   const oldFloor18=detailedFloor;
   detailedFloor=function(p,t){
     oldFloor18(p,t);
