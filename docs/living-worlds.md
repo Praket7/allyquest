@@ -48,6 +48,20 @@ The walkable room renderer now keeps the floor's actual wood and tile surfaces v
 
 These images were captured from the **actual playable Canvas renderer**, not generated illustrations. The lighting change does not alter pathfinding, collision footprints, adventure objectives, personal progress or the adult-review graph.
 
+## Unified interior wall architecture
+
+The updated renderer paints a single opaque wall, with material and palette selection before signs, windows and fitted wall furniture. Former independent decoration passes have been retired. The wall is confined to a 1280 × 306 raster, so its architecture cannot obscure the walkable floor. World-specific floor accents and furniture rendering remain separate.
+
+The classroom has one teaching board, an unobstructed notice and dedicated window and bookshelf bays. Welcome Studio retains the original safety message in its consolidated header. Other venues keep their characteristic wall fittings without competing legacy overlays. The original safety wording and physical room layouts are unchanged.
+
+| Actual Welcome Studio gameplay | Actual Maplewood classroom gameplay |
+| --- | --- |
+| ![Unified Welcome Studio](gameplay/living-worlds/coherent-welcome-studio.jpg) | ![Unified classroom](gameplay/living-worlds/coherent-classroom.jpg) |
+
+Rendered wall audit: [31 base designs, sheet 1](gameplay/living-worlds/coherent-base-wall-designs-01.jpg) and [sheet 2](gameplay/living-worlds/coherent-base-wall-designs-02.jpg); [36 presentation families, sheet 1](gameplay/living-worlds/coherent-room-family-walls-01.jpg), [sheet 2](gameplay/living-worlds/coherent-room-family-walls-02.jpg), and [sheet 3](gameplay/living-worlds/coherent-room-family-walls-03.jpg).
+
+The browser audit renders every one of the 306 catalog entries using the production wall-painting functions, verifies full pixel coverage and the wall boundary, and saves all-room contact sheets. Live room entry is tested independently of those previews. The 36-family gameplay test checks the actual room render and the 11 activity tests retain adult review. This is a presentation consolidation, not new collision geometry, clinical validation, or 306 individually illustrated scenes.
+
 ## Playing with the environment
 
 World-specific practice exercises are integrated with real room interaction instead of existing only as decorative prompts. These include arranging classroom materials, organizing delivery records, reviewing fictional bakery changes, setting up non-food sports activities, assembling paper models, painting murals, preparing a station route, organizing picnic spaces, choosing respectful discussion arrangements, playing ring toss, and arranging a festival stage. Welcome Street's established physical tasks remain intact.
@@ -66,7 +80,9 @@ The workbench scales proportionally on smaller screens, and the action button re
 | --- | --- |
 | [living_environments.py](../stage16/Source/living_environments.py) | Campaign-specific design catalog |
 | [living-worlds.js](../stage16/Source/living-worlds.js) | Exterior composition and atmospheric set dressing |
-| [living-rooms.js](../stage16/Source/living-rooms.js) | Interior architecture, materials and background layer |
+| [learning.js](../stage16/Source/learning.js) and [stage18-interiors.js](../stage16/Source/stage18-interiors.js) | Unified wall material, architecture and authored venue renderers |
+| [living-rooms.js](../stage16/Source/living-rooms.js) | Furniture accents, pacing and live rendering evidence |
+| [check-room-lighting.py](../scripts/check-room-lighting.py) | All 306 wall renders and five targeted live room checks |
 | [living-activities.js](../stage16/Source/living-activities.js) | Physical practice and original graph handoff |
 | [living-worlds-tests.cjs](../stage16/Source/living-worlds-tests.cjs) | Completeness and safety invariants |
 | [check-living-worlds.py](../scripts/check-living-worlds.py) | Actual 60-composition and 36-family browser navigation |
