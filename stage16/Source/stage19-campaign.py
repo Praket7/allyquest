@@ -323,7 +323,8 @@ def compile_worlds(pack):
     assert len(pack['levels'])==300 and len(pack['rooms'])==306
     assert len({l['name'] for l in pack['levels']})==300
     assert len({r['meta'][0] for k,r in pack['rooms'].items() if k in pack['roomTemplates']})>=250
-    return pack
+    from living_environments import decorate
+    return decorate(pack)
 if __name__=='__main__':
     inp=Path(sys.argv[1]) if len(sys.argv)>1 else P/'welcome-street-25.json';out=Path(sys.argv[2]) if len(sys.argv)>2 else P/'ally-quest-300.json'
     p=compile_worlds(json.loads(inp.read_text()));out.write_text(json.dumps(p,ensure_ascii=False,separators=(',',':'))+'\n');print('Compiled',len(p['worlds']),'worlds,',len(p['levels']),'adventures,',len(p['rooms']),'interiors')

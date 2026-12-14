@@ -71,6 +71,7 @@ Open `public/index.html` after building. The default branch and published releas
 | Editable game and campaign | [Source](stage16/Source/) |
 | Build and verification entry points | [Scripts](scripts/) |
 | Architecture, controls and testing | [Development guide](docs/development.md) |
+| Living Worlds and gameplay screenshots | [Environment gallery and design](docs/living-worlds.md) |
 | Learning scope and release criteria | [Educational safety](docs/educational-safety.md) |
 | Actual gameplay captures | [Gallery](docs/gameplay/) |
 

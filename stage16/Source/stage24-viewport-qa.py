@@ -48,7 +48,7 @@ with sync_playwright() as pw:
  # image geometry on every Welcome Street painted backdrop (levels 6–25),
  # including the reported level 8 and desktop viewport.
  artwork=[]
- p.evaluate("""()=>{const g=document.querySelector('#scene').getContext('2d'),orig=g.drawImage;window.aq24Draws=[];g.drawImage=function(im,...a){if(a.length===4&&im.naturalWidth>0){const m=this.getTransform(),[x,y,w,h]=a;window.aq24Draws.push({x:m.a*x+m.e,y:m.d*y+m.f,right:m.a*(x+w)+m.e,bottom:m.d*(y+h)+m.f,aspect:w/h,native:im.naturalWidth/im.naturalHeight})}return orig.call(this,im,...a)}}""")
+ p.evaluate("""()=>{const g=document.querySelector('#scene').getContext('2d'),orig=g.drawImage;window.aq24Draws=[];g.drawImage=function(im,...a){if((a.length===4&&im.naturalWidth>0)||(a.length===8&&im.width>0)){const m=this.getTransform(),crop=a.length===8,[x,y,w,h]=crop?a.slice(4):a,ratio=crop?a[2]/a[3]:im.naturalWidth/im.naturalHeight;window.aq24Draws.push({x:m.a*x+m.e,y:m.d*y+m.f,right:m.a*(x+w)+m.e,bottom:m.d*(y+h)+m.f,aspect:w/h,native:ratio})}return orig.call(this,im,...a)}}""")
  for w,h in [(1525,780),(1280,720),(390,844),(1024,1366),(844,390),(2560,720)]:
   p.set_viewport_size({'width':w,'height':h})
   for i in range(5,25):
