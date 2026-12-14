@@ -38,6 +38,16 @@ The room system adds 36 architectural *presentation* families, from classroom sh
 
 **Scope boundary:** 36 visual architecture families are not 36 newly engineered floorplan-and-collision families. The campaign still uses its 20 underlying physical room templates with authored fixture variation. We preserve those tested floorplans rather than insert unvalidated obstacles into children's movement paths.
 
+## Clearer room lighting
+
+The walkable room renderer now keeps the floor's actual wood and tile surfaces visible instead of overlaying nine oversized dark trapezoids. Decorative wall piers no longer cut across classroom boards or other notices, and the overall vignette is softer. Furniture retains its local contact shadows, so objects still read as physically grounded.
+
+| Welcome Studio — updated | Maplewood classroom — updated |
+| --- | --- |
+| ![Welcome Studio with unobstructed wood floor](gameplay/living-worlds/room-lighting-welcome.jpg) | ![Classroom with clear board lettering and gentle floor lighting](gameplay/living-worlds/room-lighting-classroom.jpg) |
+
+These images were captured from the **actual playable Canvas renderer**, not generated illustrations. The lighting change does not alter pathfinding, collision footprints, adventure objectives, personal progress or the adult-review graph.
+
 ## Playing with the environment
 
 World-specific practice exercises are integrated with real room interaction instead of existing only as decorative prompts. These include arranging classroom materials, organizing delivery records, reviewing fictional bakery changes, setting up non-food sports activities, assembling paper models, painting murals, preparing a station route, organizing picnic spaces, choosing respectful discussion arrangements, playing ring toss, and arranging a festival stage. Welcome Street's established physical tasks remain intact.

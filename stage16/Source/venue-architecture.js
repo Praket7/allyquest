@@ -24,9 +24,11 @@ if (compiledPack.worlds?.length===12) {
   const vertical=rx.createLinearGradient(0,22,0,317);
   vertical.addColorStop(0,'#fff5da28');vertical.addColorStop(.8,'#f3e5ca0b');vertical.addColorStop(1,'#25444d18');
   box(0,22,1280,290,vertical,0);
-  for(const X of [14,450,838,1260]){
+  // Only room-edge piers extend toward the floor. Interior piers used to
+  // cross chalkboards, notices and labels, creating an artificial dark beam.
+  for(const X of [14,1260]){
    const pier=rx.createLinearGradient(X-14,0,X+14,0);
-   pier.addColorStop(0,'#283d4430');pier.addColorStop(.35,light+'95');pier.addColorStop(.65,'#fff7e273');pier.addColorStop(1,'#293d4141');
+   pier.addColorStop(0,'#283d4420');pier.addColorStop(.35,light+'70');pier.addColorStop(.65,'#fff7e255');pier.addColorStop(1,'#293d4127');
    box(X-10,28,19,270,pier,2);box(X-15,26,29,9,wood,3);box(X-14,291,27,10,trim,2);
   }
   box(0,28,1280,7,wood,0);line(0,35,1280,35,'#fff4cf72',2);
@@ -36,27 +38,15 @@ if (compiledPack.worlds?.length===12) {
   // Stage21 visual QA found that tall central decorations occluded the original
   // chalkboard, studio mural and gym hoop. Keep bespoke trim at the sides and
   // ceiling, never across central gameplay landmarks.
+  // Small ceiling brackets carry the architectural theme without
+  // overlapping school boards, posters or ingredient instructions.
   const sideDetails=(m)=>{
    for(const X of [430,858]){
-    const grad=rx.createLinearGradient(X-10,0,X+10,0);
-    grad.addColorStop(0,'#263a4130');grad.addColorStop(.48,light+'67');grad.addColorStop(1,'#fff3d936');
-    box(X-5,43,10,183,grad,2);
-    box(X-11,47,21,5,wood,2);box(X-9,220,18,6,trim+'84',2);
-   }
-   if(m==='shelf'){
-    for(const X of [448,834]){
-     box(X-8,66,16,75,wood+'66',3);
-     for(let j=0;j<3;j++)line(X-6,83+j*20,X+6,83+j*20,'#fff6d477',1.5);
-    }
-   }else if(m==='archive'){
-    for(const X of [450,830]){
-     box(X-9,67,18,102,trim+'43',2);line(X-6,71,X-6,163,'#fff3da88',1.5);
-    }
-   }else if(m==='lattice'){
-    for(const X of [449,832])for(let j=0;j<3;j++){
-     oval(X+(j%2?5:-5),78+j*41,9,5,'#81aa8d9a');
-     line(X,78+j*41,X,93+j*41,'#7d9c7c96',1);
-    }
+    box(X-9,35,18,9,wood+'74',2);
+    line(X-6,46,X+6,46,'#fff3d95b',1);
+    if(m==='shelf')box(X-5,47,10,5,light+'45',2);
+    else if(m==='archive')line(X,47,X,55,trim+'55',2);
+    else if(m==='lattice')oval(X,50,6,3,'#81aa8d66');
    }
   };
   if([2,6,7,10].includes(world))sideDetails('shelf');
