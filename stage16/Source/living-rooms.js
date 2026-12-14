@@ -251,21 +251,10 @@ if (compiledPack.livingWorlds?.schema === 1) {
         stroke25(g, x - 67, 214, x + 67, 214, accent, 4);
       }
     }
-    // Floor inlay uses existing perspective and keeps all collidable surfaces.
-    const floorTint = [p[6] + "3a", p[5] + "3f", p[3] + "42"][variant];
-    for (let i = 0; i < 9; i++) {
-      let x = 25 + i * 154;
-      path25(
-        g,
-        [
-          [x, 560],
-          [x + 106, 560],
-          [x + 137, 717],
-          [x - 20, 717],
-        ],
-        floorTint,
-      );
-    }
+    // The underlying room already renders material-correct wood, tile or
+    // carpet seams. The former nine opaque floor trapezoids resembled long,
+    // unsupported furniture shadows and obscured navigation cues. Leave the
+    // floor visible; contact shadows are still rendered at actual footprints.
     // Deterministic site-specific finishing details: not tiled duplicates.
     for (let i = 0; i < 5; i++) {
       const x = 375 + i * 140;
@@ -356,5 +345,17 @@ if (compiledPack.livingWorlds?.schema === 1) {
         families: new Set(Object.values(library25).map((v) => v.family)).size,
       }),
       cache: () => cache25.size,
+      // The authored architecture layer must never shade the playable floor.
+      // Existing perspective flooring and localized furniture contacts remain
+      // in the real room renderer, outside this decorative canvas.
+      floorClear: () => {
+        const d = room && library25[room.task.id];
+        const im = d && cache25.get(d.id + "-" + materialRevision);
+        if (!im) return null;
+        const data = im.getContext("2d").getImageData(0, 400, 1280, 320).data;
+        for (let i = 3; i < data.length; i += 4)
+          if (data[i] !== 0) return false;
+        return true;
+      },
     };
 }
