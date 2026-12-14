@@ -25,9 +25,58 @@ function panel(x,y,w,h,fill='#e9e4d4'){rrect(x-3,y-3,w+6,h+6,'#514c4366',4);rrec
 function paperNotice(x,y,w,h,title,lines,accent){panel(x,y,w,h);rrect(x,y,w,23,accent,3);spText(title,x+w/2,y+16,12,'#fff',w-12);for(let i=0;i<lines.length;i++){rell(x+12,y+36+i*18,3,3,accent);spText(lines[i],x+w/2+3,y+40+i*18,11,'#394a4d',w-25)}}
 function shelfLine(x,y,w){rrect(x,y,w,6,'#655747',2);rrect(x,y,w,2,'#dec9a5',1);for(let i=0;i<2;i++)poly([[x+15+i*(w-35),y+6],[x+35+i*(w-35),y+6],[x+15+i*(w-35),y+19]],'#62594d')}
 function jarAt(x,y,h,col,label){rell(x,y,16,4,'#302b2630');rrect(x-14,y-h,28,h,rgrad(0,y-h,h,'#e5e5dc',col),4);rrect(x-15,y-h-4,30,8,'#78858b',3);rrect(x-11,y-h+14,22,15,'#f7f0d9',2);spText(label,x,y-h+24,8,'#45565b',20);rline(x-9,y-h+5,x-9,y-4,'#ffffff70',2)}
+// One wall substrate, painted before any signs, windows or cabinets.
+// Palette selection modifies the material itself, never the finished scene.
+function cleanWallColor(base, accent, fraction) {
+ if(!/^#[0-9a-f]{6}$/i.test(base)||!/^#[0-9a-f]{6}$/i.test(accent))return base;
+ const a=parseInt(base.slice(1),16),b=parseInt(accent.slice(1),16);
+ return '#'+[16,8,0].map(k=>Math.round(((a>>k)&255)*(1-fraction)+((b>>k)&255)*fraction).toString(16).padStart(2,'0')).join('');
+}
+// Paint all wall architecture into one bounded raster before rendering furniture.
+// A wall painter cannot shade or overdraw the walkable floor.
+const cleanWallEvidence=new Map();
+function renderCleanWall(id,painter,preview=false){
+ const im=document.createElement('canvas');im.width=1280;im.height=306;
+ const target=rx;
+ try{
+  rx=im.getContext('2d');painter();
+  if(window.__ALLY_ENABLE_QA===true){
+   const pixels=rx.getImageData(0,0,im.width,im.height).data;
+   let opaque=true;for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){opaque=false;break}
+   im.wallProof={width:im.width,height:im.height,opaque,wallOnly:im.height===FLOOR};
+   if(!preview)cleanWallEvidence.set(id,im.wallProof);
+  }
+ }finally{rx=target}
+ target.drawImage(im,0,0);return im;
+}
+function cleanWallBase(wall,lower,accent,kind,id) {
+ const design=compiledPack.livingWorlds?.interiors?.[id];
+ const palette=design?.palette,variant=design?(design.chapter+design.episode)%3:0;
+ if(palette){wall=cleanWallColor(wall,palette[1],.20);lower=cleanWallColor(lower,palette[2],.22);accent=cleanWallColor(accent,palette[6],.18);}
+ const tile=['kitchen','lab','cafeteria','bakery','science','clinic','factory','cafe'].includes(kind);
+ rrect(0,0,1280,306,rgrad(0,0,306,wall,lower),0);
+ texRect(tile?'ceramic':'plaster',0,22,1280,276,.14);
+ rrect(0,0,1280,17,accent,0);rrect(0,17,1280,5,'#f6eedb',0);
+ const dado=cleanWallColor(accent,lower,.31);
+ rrect(0,225,1280,73,dado,0);
+ if(variant===0){for(let x=0;x<1280;x+=88)rline(x,231,x,296,'#00000016',1);}
+ else if(variant===1){rline(0,252,1280,252,'#ffffff28',1);rline(0,274,1280,274,'#00000014',1);}
+ else {for(let x=0;x<1280;x+=160)rline(x,228,x,296,'#ffffff23',2);}
+ rrect(0,222,1280,5,accent,0);rrect(0,298,1280,8,accent,0);
+ rline(0,299,1280,299,'#f6eedb',1.4);
+}
+const roomWallMessages={station1:'ASK FIRST • CHECK THE PLAN',station2:'STOP FOOD PROTEIN TRANSFER',station3:'ART WITHOUT FOOD',label1:'CURRENT INGREDIENT EVIDENCE',label2:'MISSING DETAILS? ASK',label3:'NEW RECIPE • NEW CHECK',crafts:'CHECK CRAFT MATERIALS',music:'KEEP FOOD & INSTRUMENTS APART',welcome:'NO PRESSURE TO EAT',game:'SHARE CLUES, NOT FOOD',check:'ASK • CHECK • INCLUDE • SPEAK UP'};
+function cleanLegacyWall(t,kind,id){
+ cleanWallBase(t.wall,t.tile,t.trim,kind,id);
+ // Leave the actual exit and its sign clear. Both windows are intentional
+ // openings, and neither overlaps the central teaching area.
+ wallWindow(270,53,168,132,t);windowScene(270,53,168,132);
+ wallWindow(955,53,205,132,t);windowScene(955,53,205,132);
+ uniqueWall(t,kind,id);
+}
 function uniqueWall(t,kind,id){const v=ROOM_LOOK[id],type=v[4],accent=v[2];
  // Replace center banner and decorative area without changing wall or window geometry.
- rrect(454,36,372,39,'#f5ebd9',4);rrect(461,41,358,29,accent,4);spText(v[3],640,61,15,'#fff8e4',340);
+ rrect(454,30,372,43,accent,5);spText(v[3],640,47,15,'#fff8e4',340);spText(roomWallMessages[id],640,63,10,'#fff8e4',350);
  if(type==='wash'){rrect(472,82,339,145,'#dce7e5',4);texRect('steel',477,86,329,137,.57);for(let i=0;i<3;i++){let x=492+i*103;panel(x,99,95,89,'#d5e4df');rrect(x+7,106,81,18,['#9b684e','#537c8a','#527d65'][i],2);spText(['USED','WASH','SEPARATE'][i],x+47,119,10,'#fff',80);for(let j=0;j<3;j++)rline(x+14,137+j*12,x+76,137+j*12,'#83979a',2)}shelfLine(475,225,332);paperNotice(833,82,87,95,'REMEMBER',['Soap + water','Adult checks'],accent);}
  else if(type==='kitchen'){shelfLine(478,227,333);for(let i=0;i<6;i++)jarAt(502+i*56,225,27+i%3*10,['#c5a66d','#9daeb1','#aa8564'][i%3],['A','B','C'][i%3]);paperNotice(835,184,80,102,'ASK FIRST',['Check plan','Wash hands','Keep apart'],accent);}
  else if(['reading','investigate','compare'].includes(type)){rrect(475,82,330,139,'#54717c',4);rrect(482,89,316,124,'#e8efeb',2);if(type==='reading'){paperNotice(492,99,142,104,'CURRENT LABEL',['Ingredients','Read every time','Ask an adult'],accent);for(let i=0;i<3;i++)jarAt(660+i*42,198,45,['#aaaf92','#b99a7c','#8ba6af'][i],'A'+(i+1));}else if(type==='investigate'){paperNotice(494,99,145,104,'NEED DETAILS',['Missing details?','Set aside','Ask an adult'],accent);rrect(655,104,132,90,'#374c56',3);rrect(662,112,118,72,'#b9d4d4',2);spText('INFORMATION',721,136,10,'#435c64');spText('?',721,170,30,'#4a6a71');}else{paperNotice(492,98,143,107,'OLD RECIPE',['Past information','Do not rely on it'],accent);paperNotice(646,98,143,107,'NEW RECIPE',['Read today','Report changes'],accent);}shelfLine(473,224,335);}
@@ -37,7 +86,7 @@ function uniqueWall(t,kind,id){const v=ROOM_LOOK[id],type=v[4],accent=v[2];
  else if(type==='club'){for(let i=0;i<4;i++){let x=471+i*85;rrect(x,84,80,137,rgrad(0,84,137,['#7da4a9','#8e9eae','#aaa0b5','#a9b394'][i],'#516974'),4);rrect(x+7,92,66,119,'#ffffff17',3);for(let j=0;j<4;j++)rline(x+17,105+j*4,x+63,105+j*4,'#415d66',1.7);rline(x+63,155,x+63,172,'#e6dbbd',3);spText('TEAM '+(i+1),x+40,139,10,'#fff',70)}}
  else if(type==='festival'){rrect(464,82,350,143,'#6c4b67',4);for(let i=0;i<14;i++)rrect(470+i*24,84,21,138,rgrad(0,84,138,i%2?'#a37b98':'#8b637e','#543e53'),1);panel(515,111,250,75,'#f5dfaf');spText('EVERYONE BELONGS',640,143,17,'#69566d',240);spText('ASK • CHECK • INCLUDE',640,165,11,'#69566d',240);for(let i=0;i<9;i++)poly([[470+i*39,85],[506+i*39,85],[488+i*39,104]],['#e5b75b','#83b5b3','#c48d9d'][i%3]);}
 }
-const richerShellCache=new Map();realisticRoomShell=function(t,kind){const id=room.task.id,v=ROOM_LOOK[id],key=id+'-'+materialRevision;let im=richerShellCache.get(key);if(!im){im=document.createElement('canvas');im.width=1280;im.height=720;const prev=rx;rx=im.getContext('2d');const themed={...t,wall:v[0],tile:v[1],trim:v[2],name:v[3]};wallShelves(themed,kind);floorDraw(themed);architecturalDetail(themed,kind);backCabinets(themed,kind);uniqueWall(themed,kind,id); // continue the floor to the visible front edge, never a dark letterbox.
+const richerShellCache=new Map();realisticRoomShell=function(t,kind){const id=room.task.id,v=ROOM_LOOK[id],key=id+'-'+materialRevision;let im=richerShellCache.get(key);if(!im){im=document.createElement('canvas');im.width=1280;im.height=720;const prev=rx;rx=im.getContext('2d');const themed={...t,wall:v[0],tile:v[1],trim:v[2],name:v[3]};renderCleanWall(id,()=>cleanLegacyWall(themed,kind,id));floorDraw(themed);backCabinets(themed,kind); // continue the floor to the visible front edge, never a dark letterbox.
  const wood=['art','hall'].includes(kind);for(let x=0;x<1280;x+=128){const p=[[x,sy(SZ)],[x+128,sy(SZ)],[x+132,720],[x-4,720]];poly(p,themed.floor[1]);texFace(wood?'oak':'ceramic',p,.83);poly(p,'#36291f15','#6b645771',1)}rline(0,sy(SZ),1280,sy(SZ),'#81796c88',1);rx=prev;if(richerShellCache.size>=11)richerShellCache.clear();richerShellCache.set(key,im)}rx.drawImage(im,0,0)};
 /* Rear-wall fixtures are built from geometry and stay inside the existing rear solid. */
 function roomRearDetail(t,id){const type=ROOM_LOOK[id][4];const A=sx(260,42),B=sx(1075,42),Y=sy(42),W=B-A;

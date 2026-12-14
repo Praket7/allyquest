@@ -124,6 +124,7 @@ try:
                 design = page.evaluate("ALLY_LIVING_ROOMS_QA.current()")
                 assert design and design["id"] == task["id"], (design, task)
                 families.add(design["family"])
+                page.wait_for_function("ALLY_LIVING_ROOMS_QA.floorClear() === true", timeout=15000)
                 assert page.evaluate("ALLY_LIVING_ROOMS_QA.cache()") <= 4
                 if variant == 0 or wi in (0, 1, 3, 6, 8, 10, 11):
                     path = OUT / ("interior-%02d-%d.png" % (wi + 1, variant))

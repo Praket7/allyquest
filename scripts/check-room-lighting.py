@@ -10,6 +10,9 @@ from pathlib import Path
 from threading import Thread
 import json
 import os
+import base64
+from io import BytesIO
+from PIL import Image, ImageDraw
 
 from playwright.sync_api import sync_playwright
 
@@ -62,6 +65,42 @@ try:
         assert page.locator("#home-play").is_visible()
         page.locator("#home-play").click()
 
+        catalog = page.evaluate("ALLY_WALL_AUDIT.catalog()")
+        assert len(catalog) == 306, len(catalog)
+        templates = {entry["template"] for entry in catalog}
+        families = {entry["family"] for entry in catalog}
+        assert len(templates) == 31 and len(families) == 36, (templates, families)
+        walls = {}
+        audits = []
+        for entry in catalog:
+            data = page.evaluate("id => ALLY_WALL_AUDIT.preview(id)", entry["id"])
+            e = data["evidence"]
+            assert e == {"width": 1280, "height": 306, "opaque": True, "wallOnly": True}, (entry, e)
+            wall = Image.open(BytesIO(base64.b64decode(data["image"].split(",", 1)[1]))).convert("RGB")
+            assert wall.size == (1280, 306)
+            walls[entry["id"]] = wall.resize((640, 153))
+            audits.append({**entry, **e})
+        def sheets(entries, prefix, columns=2, per_sheet=16):
+            for offset in range(0, len(entries), per_sheet):
+                chunk = entries[offset:offset+per_sheet]
+                sheet = Image.new("RGB", (columns*650, ((len(chunk)+columns-1)//columns)*177), "#f7f5ee")
+                draw = ImageDraw.Draw(sheet)
+                for j, entry in enumerate(chunk):
+                    x, y = (j%columns)*650+5, (j//columns)*177+5
+                    sheet.paste(walls[entry["id"]], (x,y))
+                    draw.text((x+4,y+155), entry["id"]+" / "+entry["template"]+" / "+str(entry["family"]), fill="#173a3d")
+                sheet.save(OUT / f"{prefix}-{offset//per_sheet+1:02}.jpg", quality=88)
+        bases = [e for e in catalog if e["id"] == e["template"]]
+        assert len(bases) == 31
+        sheets(bases, "base-wall-designs")
+        representatives = {}
+        for entry in catalog:
+            representatives.setdefault(entry["family"], entry)
+        sheets(list(representatives.values()), "room-family-walls")
+        sheets(catalog, "all-room-walls", columns=3, per_sheet=24)
+        (OUT / "wall-catalog-audit.json").write_text(json.dumps(audits, indent=2))
+        print("PASS 306 rendered wall designs; 31 base templates; 36 design families; all opaque and floor-bounded", flush=True)
+
         for label, index, room_id in rooms:
             page.evaluate(
                 """index=>{
@@ -100,6 +139,9 @@ try:
                 timeout=10000,
             )
             assert page.evaluate("ALLY_LIVING_ROOMS_QA.floorClear()"), label
+            design = page.evaluate("ALLY_LIVING_ROOMS_QA.wallDesign()")
+            assert design["rendered"]["opaque"] and design["rendered"]["wallOnly"], design
+            assert design["overlayCount"] == 0, design
             physical = page.evaluate("""() => ALLY_ROOM_QA.spatial?.() || null""")
             assert physical and physical["valid"], (label, physical)
             graph = page.evaluate("ALLY_ROOM_QA.graph?.() || null")
