@@ -105,6 +105,9 @@ if (compiledPack.livingWorlds?.schema === 1) {
     "#aq25-action{min-height:44px;min-width:145px;max-width:46%;border:1px solid #9eaf9c;border-radius:8px;background:#e4c36d;color:#344d4d;font:700 13px/1.3 system-ui;padding:9px 12px;cursor:pointer}",
     "#aq25-action:focus-visible,#aq25-close:focus-visible,#aq25-scene:focus-visible{outline:3px solid #1e7694;outline-offset:2px}",
     "@media(max-width:550px){.aq25-wrap header{padding:12px}.aq25-wrap footer{padding:9px 12px 15px;flex-wrap:wrap}#aq25-action{max-width:none;width:100%}#aq25-practice{width:98vw;max-height:98dvh}}",
+    // Landscape phones need the action button in view without scrolling;
+    // scale the native canvas proportionally instead of flattening the art.
+    "@media(max-height:480px) and (orientation:landscape){#aq25-practice{max-height:96dvh}.aq25-wrap header{padding:7px 14px 5px}.aq25-wrap header small,.aq25-wrap header p{display:none}.aq25-wrap h2{font-size:18px;margin:3px 0}.aq25-wrap footer{padding:6px 14px 9px;gap:7px}#aq25-scene{height:min(150px,39dvh);width:auto;max-width:95%;align-self:center;aspect-ratio:18/7}.aq25-wrap footer p{font-size:12px}}",
   ].join("\n");
   document.head.append(sheet25);
   const scene25 = dialog25.querySelector("canvas"),

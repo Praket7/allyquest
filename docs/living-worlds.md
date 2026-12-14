@@ -46,6 +46,10 @@ Where the new practices are available, the player interacts with the actual high
 
 The game never asks a child to determine whether a food is medically safe. Emergency practice remains immediate, untimed and free of any added puzzle or delay.
 
+![Actual physical classroom activity on a landscape phone viewport](gameplay/living-worlds/practice-landscape.jpg)
+
+The workbench scales proportionally on smaller screens, and the action button remains visible even in short landscape orientations. [Portrait gameplay capture](gameplay/living-worlds/practice-portrait.jpg) is also included.
+
 ## Source of truth
 
 | File | Responsibility |

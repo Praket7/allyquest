@@ -86,6 +86,34 @@ try:
             )
             assert page.evaluate("ALLY_LIVING_ACTIVITY_QA.node()") == "remaster-action"
             mode = page.evaluate("ALLY_LIVING_ACTIVITY_QA.current().mode")
+            if wi == 1:
+                # The modal must keep the physical scene and action visible on
+                # real phone/tablet viewports, including short landscape.
+                for width, height in [(390, 844), (844, 390), (320, 568), (1024, 1366)]:
+                    page.set_viewport_size({"width": width, "height": height})
+                    dialog_box = page.locator("#aq25-practice").bounding_box()
+                    action_box = page.locator("#aq25-action").bounding_box()
+                    scene_box = page.locator("#aq25-scene").bounding_box()
+                    assert dialog_box and action_box and scene_box
+                    assert (
+                        0 <= action_box["x"]
+                        and action_box["x"] + action_box["width"] <= width + 1
+                    ), (width, height, action_box)
+                    assert (
+                        0 <= action_box["y"]
+                        and action_box["y"] + action_box["height"] <= height + 1
+                    ), (width, height, action_box)
+                    assert (
+                        action_box["y"] + action_box["height"]
+                        <= dialog_box["y"] + dialog_box["height"] + 1
+                    ), (width, height, action_box, dialog_box)
+                    assert (
+                        abs(scene_box["width"] / scene_box["height"] - (18 / 7)) < 0.05
+                    ), (width, height, scene_box)
+                    page.screenshot(
+                        path=str(OUT / f"practice-responsive-{width}x{height}.png")
+                    )
+                page.set_viewport_size({"width": 1280, "height": 720})
             if wi in (2, 4, 6, 8, 10, 11):
                 page.screenshot(path=str(OUT / f"practice-world-{wi + 1}.png"))
             # First interaction uses actual pointer geometry. Steps 2/3 use
