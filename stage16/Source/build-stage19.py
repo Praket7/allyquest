@@ -153,6 +153,12 @@ with tempfile.TemporaryDirectory() as d:
         + (P / "touch-controls.js").read_text()
         + "\n"
         + (P / "responsive-viewport.js").read_text()
+        + "\n"
+        + (P / "living-worlds.js").read_text()
+        + "\n"
+        + (P / "living-rooms.js").read_text()
+        + "\n"
+        + (P / "living-activities.js").read_text()
         + "\nsetup();\nfinishBoot21();\n})();",
     )
     patch(
