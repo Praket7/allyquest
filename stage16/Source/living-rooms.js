@@ -320,18 +320,33 @@ if (compiledPack.livingWorlds?.schema === 1) {
   };
   const currentJobs25 = crewIntent;
   crewIntent = function (r, p, helper) {
-    const original = currentJobs25(r, p, helper);
+    const intent = currentJobs25(r, p, helper);
     const d = r && library25[r.task.id];
-    if (!d || helper || r.crew?.phase !== "routine" || r.education?.emergency)
-      return original;
-    const pulse =
-      Math.floor((r.crew.clock || 0) / 8) + (d.chapter * 2 + d.episode);
-    const patterns = [
-      ["organize", "check supplies", "visit a friend", "rest"],
-      ["check supplies", "visit a friend", "organize", "rest"],
-      ["visit a friend", "organize", "check supplies", "rest"],
-    ];
-    return patterns[(d.world + d.chapter) % 3][(pulse + 4) % 4];
+    // Keep the autonomous actor's chosen, graph-eligible goal. Only adjust
+    // how long it spends there; overwriting the goal mode would disconnect
+    // the existing profile-specific pathfinding and work targets.
+    if (
+      !d ||
+      helper ||
+      r.crew?.phase !== "routine" ||
+      compiledPack.rooms[r.task.id]?.education?.emergency ||
+      p.profileGoal?.mode !== intent
+    ) {
+      return intent;
+    }
+    const goal = p.profileGoal;
+    const dwellFactor = 0.9 + ((d.chapter + d.episode) % 5) * 0.045;
+    const paceFactor = 0.95 + (d.world % 3) * 0.035;
+    p.profileGoal = {
+      ...goal,
+      dwell: Number.isFinite(goal.dwell)
+        ? Math.max(0.6, Math.min(6, goal.dwell * dwellFactor))
+        : goal.dwell,
+      speed: Number.isFinite(goal.speed)
+        ? Math.max(50, Math.min(260, goal.speed * paceFactor))
+        : goal.speed,
+    };
+    return intent;
   };
   if (window.__ALLY_ENABLE_QA === true)
     window.ALLY_LIVING_ROOMS_QA = {
