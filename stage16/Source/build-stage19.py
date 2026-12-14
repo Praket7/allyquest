@@ -3,7 +3,7 @@ The original Stage 18 artifact and its CI remain independent.
 """
 
 from pathlib import Path
-import json, sys, subprocess, hashlib, gzip, tempfile, base64
+import json, sys, subprocess, hashlib, gzip, tempfile, base64, os
 from stage22_stability import apply_stability
 
 P = Path(__file__).resolve().parent
@@ -14,7 +14,10 @@ out = (
 )
 with tempfile.TemporaryDirectory() as d:
     base = Path(d) / "stage18.html"
-    subprocess.run([sys.executable, str(P / "build-stage18.py"), str(base)], check=True)
+    subprocess.run(
+        [sys.executable, str(P / "build-stage18.py"), str(base)],
+        check=True, env={**os.environ, "AQ_FULL_CAMPAIGN_WALLS": "1"},
+    )
     subprocess.run(
         [
             sys.executable,
@@ -81,8 +84,23 @@ with tempfile.TemporaryDirectory() as d:
         hashlib.sha256(asset).hexdigest()
         == (P / "stage19-art.sha256").read_text().strip()
     ), "Generated world asset checksum mismatch"
+    # One distinct, checksum-verified landscape per affected world. Replace
+    # the old world keys before images are constructed, preserving all other
+    # original illustration, sprite and interface assets.
+    panorama_dir = P / "world-panoramas"
+    panorama_manifest = json.loads((panorama_dir / "manifest.json").read_text())
+    expected = {w["backdrop"] for w in pack["worlds"] if w.get("character")}
+    assert set(panorama_manifest) == expected
+    panorama_urls = {}
+    for key, entry in panorama_manifest.items():
+        image = (panorama_dir / entry["file"]).read_bytes()
+        assert image[:4] == b"RIFF" and image[8:12] == b"WEBP"
+        assert hashlib.sha256(image).hexdigest() == entry["sha256"]
+        panorama_urls[key] = "data:image/webp;base64," + base64.b64encode(image).decode("ascii")
+    assert len(set(panorama_urls.values())) == len(expected)
+    panorama_script = "Object.assign(window.ALLY_ASSETS," + json.dumps(panorama_urls,separators=(",",":")) + ");"
     i = s.index("<script>(()=>{'use strict';\nconst $=s=>document.querySelector(s)")
-    s = s[:i] + "<script>" + asset.decode("utf-8") + "</script>\n" + s[i:]
+    s = s[:i] + "<script>" + asset.decode("utf-8") + "\n" + panorama_script + "</script>\n" + s[i:]
     patch(
         "const roomArt=()=>sceneProfiles[room?.task.id];",
         "for(const [id,base] of Object.entries(compiledPack.roomTemplates||{})){const a=sceneProfiles[base];if(a)sceneProfiles[id]=[...a.slice(0,6),compiledPack.rooms[id].meta[0].toUpperCase()];}\nconst roomArt=()=>sceneProfiles[room?.task.id];",

@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, hashlib, json, sys, subprocess
+import re, hashlib, json, sys, subprocess, os
 
 p = Path(__file__).parent
 base = p / "base" / "template.html"
@@ -27,6 +27,14 @@ def read_source(path):
         f"Asset checksum mismatch: {rel}"
     )
     return b.decode("utf-8")
+
+
+def read_wall_source(name):
+    """Use the unified wall renderer only for the current full campaign."""
+    modern = p / "campaign-walls" / name
+    if os.environ.get("AQ_FULL_CAMPAIGN_WALLS") == "1" and modern.is_file():
+        return modern.read_text()
+    return (p / name).read_text()
 
 
 s = re.sub(
@@ -129,13 +137,13 @@ patch(
     + "\n"
     + (p / "realism.js").read_text()
     + "\n"
-    + (p / "learning.js").read_text()
+    + read_wall_source("learning.js")
     + "\n"
     + (p / "immersion.js").read_text()
     + "\n"
     + (p / "polish.js").read_text()
     + "\n"
-    + (p / "allergy.js").read_text()
+    + read_wall_source("allergy.js")
     + "\n"
     + (p / "simulation.js").read_text()
     + "\n"
@@ -155,17 +163,16 @@ patch(
             "\n"
             + (p / "stage18-runtime.js").read_text()
             + "\n"
-            + (p / "stage18-interiors.js")
-            .read_text()
+            + read_wall_source("stage18-interiors.js")
             .replace(
                 "/*__ROOM_SPECIFIC_FURNITURE__*/",
                 (p / "stage18-furniture.js").read_text()
                 + "\n"
-                + (p / "stage18-polish.js").read_text()
+                + read_wall_source("stage18-polish.js")
                 + "\n"
-                + (p / "stage18-cinema.js").read_text()
+                + read_wall_source("stage18-cinema.js")
                 + "\n"
-                + (p / "stage18-finish.js").read_text(),
+                + read_wall_source("stage18-finish.js"),
             )
         )
         + "\n"

@@ -228,15 +228,9 @@ if (compiledPack.livingWorlds?.schema === 1) {
       return original25();
     const e = book25.outdoor[loadedLevel],
       night = e.time === "blue hour" || e.time === "festival evening";
-    // Five chapter-dependent panorama viewpoints per world. This is only a
-    // scenery offset, restored before real platform and door rendering.
-    const oldCam = cam;
-    if (loadedLevel >= 25) cam += e.chapter * 340 + e.episode * 30;
-    try {
-      original25();
-    } finally {
-      cam = oldCam;
-    }
+    // The finite panorama renderer owns chapter framing and parallax.
+    // Do not temporarily offset the physical camera or repeat its artwork.
+    original25();
     ctx.save();
     grade25(ctx, e);
     // Intentional, low-density set dressing. The real room doors and tasks
