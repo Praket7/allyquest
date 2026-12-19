@@ -1,0 +1,90 @@
+name: Living Worlds qualification
+on:
+  pull_request:
+    paths:
+      - 'stage16/Source/**'
+      - 'scripts/check-living-worlds.py'
+      - 'scripts/check-living-activities.py'
+      - 'scripts/check-room-lighting.py'
+      - 'scripts/check-world-panoramas.py'
+      - '.github/workflows/living-worlds.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'stage16/Source/**'
+      - 'scripts/check-living-worlds.py'
+      - 'scripts/check-living-activities.py'
+      - 'scripts/check-room-lighting.py'
+      - 'scripts/check-world-panoramas.py'
+      - '.github/workflows/living-worlds.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: living-worlds-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact playable source
+        run: python scripts/build-game.py
+      - name: Verify every venue, safety graph and source compatibility
+        run: |
+          node stage16/Source/living-worlds-tests.cjs
+          python scripts/check-game.py
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: living-worlds-standalone
+          path: public/index.html
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact playable source
+        run: python scripts/build-game.py
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.58.0 pillow==11.2.1
+          python -m playwright install --with-deps chromium
+      - name: Verify finite unmirrored world backgrounds
+        run: python scripts/check-world-panoramas.py
+      - name: Visit 60 chapter compositions and 36 playable room families
+        run: python scripts/check-living-worlds.py
+      - name: Exercise accessible and pointer-driven physical activities
+        run: python scripts/check-living-activities.py
+      - name: Verify unobstructed room lighting and playable door geometry
+        run: python scripts/check-room-lighting.py
+      - name: Audit full viewport and rotation without stretching
+        env:
+          AQ_STAGE19_HTML: ${{ github.workspace }}/public/index.html
+          AQ_VIEWPORT_OUT: ${{ github.workspace }}/verification/living-viewport
+        run: python stage16/Source/stage24-viewport-qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-worlds-browser-evidence
+          path: |
+            verification/world-panoramas/
+            verification/living-worlds/
+            verification/living-activities/
+            verification/clear-room-lighting/
+            verification/living-viewport/
+          retention-days: 14

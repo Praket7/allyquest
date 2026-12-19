@@ -17,52 +17,8 @@ if (compiledPack.worlds?.length===12) {
  const color=(d)=>aq21WorldColors[d.world]||aq21WorldColors[2];
  const oldShell21=realisticRoomShell;
  function aq21Architecture(d) {
-  const [light,wood,trim]=color(d),chapter=d.chapter,ep=d.episode,world=d.world;
-  rx.save();
-  // Architectural hierarchy: full-height piers, ceiling cove, low wall dado
-  // and directional highlights. All graphics are behind collidable objects.
-  const vertical=rx.createLinearGradient(0,22,0,317);
-  vertical.addColorStop(0,'#fff5da28');vertical.addColorStop(.8,'#f3e5ca0b');vertical.addColorStop(1,'#25444d18');
-  box(0,22,1280,290,vertical,0);
-  for(const X of [14,450,838,1260]){
-   const pier=rx.createLinearGradient(X-14,0,X+14,0);
-   pier.addColorStop(0,'#283d4430');pier.addColorStop(.35,light+'95');pier.addColorStop(.65,'#fff7e273');pier.addColorStop(1,'#293d4141');
-   box(X-10,28,19,270,pier,2);box(X-15,26,29,9,wood,3);box(X-14,291,27,10,trim,2);
-  }
-  box(0,28,1280,7,wood,0);line(0,35,1280,35,'#fff4cf72',2);
-  line(0,311,1280,311,trim+'aa',3);
-  // Three architectural families per world, varied by episode and chapter.
-  // Behind the walkway and furniture, not invisible extra physics obstacles.
-  // Stage21 visual QA found that tall central decorations occluded the original
-  // chalkboard, studio mural and gym hoop. Keep bespoke trim at the sides and
-  // ceiling, never across central gameplay landmarks.
-  const sideDetails=(m)=>{
-   for(const X of [430,858]){
-    const grad=rx.createLinearGradient(X-10,0,X+10,0);
-    grad.addColorStop(0,'#263a4130');grad.addColorStop(.48,light+'67');grad.addColorStop(1,'#fff3d936');
-    box(X-5,43,10,183,grad,2);
-    box(X-11,47,21,5,wood,2);box(X-9,220,18,6,trim+'84',2);
-   }
-   if(m==='shelf'){
-    for(const X of [448,834]){
-     box(X-8,66,16,75,wood+'66',3);
-     for(let j=0;j<3;j++)line(X-6,83+j*20,X+6,83+j*20,'#fff6d477',1.5);
-    }
-   }else if(m==='archive'){
-    for(const X of [450,830]){
-     box(X-9,67,18,102,trim+'43',2);line(X-6,71,X-6,163,'#fff3da88',1.5);
-    }
-   }else if(m==='lattice'){
-    for(const X of [449,832])for(let j=0;j<3;j++){
-     oval(X+(j%2?5:-5),78+j*41,9,5,'#81aa8d9a');
-     line(X,78+j*41,X,93+j*41,'#7d9c7c96',1);
-    }
-   }
-  };
-  if([2,6,7,10].includes(world))sideDetails('shelf');
-  else if([3,4,8].includes(world))sideDetails('archive');
-  else if(world===9)sideDetails('lattice');
-  else sideDetails('plain');
+  const trim=color(d)[2],world=d.world;
+  rx.save();rx.beginPath();rx.rect(0,FLOOR,1280,720-FLOOR);rx.clip();
   // Floor inlays identify the venue through the 2.5D perspective. They do not
   // disguise hazards, clickable surfaces or the collision footprint.
   const strips=world===5?3:world===8?5:world===11?7:4;
@@ -71,7 +27,6 @@ if (compiledPack.worlds?.length===12) {
    const alpha=i%2?'#ffffff1d':trim+'1d';
    line(468,cy,820,cy,alpha,world===5?4:2);
   }
-  const motif=(d.episode+d.world+chapter.length)%4;
   if(world===5){ // Court lines, not drawn on top of equipment or children.
    rx.save();rx.strokeStyle='#f2ead088';rx.lineWidth=3;
    rx.beginPath();rx.ellipse(644,477,132,41,0,0,Math.PI*2);rx.stroke();rx.restore();
@@ -81,17 +36,10 @@ if (compiledPack.worlds?.length===12) {
    for(let i=0;i<8;i++){let x=485+i*43;box(x,515,27,12,['#e1c1bc56','#9bbcc477','#d5b7cd66'][i%3],2)}
   }else if(world===9){ // Natural stepping stones as painted garden ground inlays.
    for(let i=0;i<7;i++)oval(489+i*55,529+Math.sin(i)*17,21,7,'#d6d9c477');
-  }else if(world===11||world===12){
-   for(let i=0;i<7;i++){let x=475+i*53;line(x,68,x+14,94,'#e8bd847a',1);
-    poly([[x,93],[x+28,95],[x+13,117]],['#dcb18d80','#a7c4ae98','#cf9eb88c'][i%3]);}
   }else if(world===3||world===4){
    // Small brass inset route and deliveries indicator, grounded in floor.
    for(let i=0;i<5;i++)box(488+i*78,518,37,5,'#d3b47b4d',2);
   }
-  // Warm highlights and a controlled vignette.
-  const glow=rx.createRadialGradient(660,118,22,660,118,300);
-  glow.addColorStop(0,'#fff4ce38');glow.addColorStop(1,'#fff4ce00');
-  box(385,28,580,302,glow,0);
   rx.restore();
  }
  let lastVenue21=null,lastArt21=null;
@@ -127,6 +75,10 @@ if (compiledPack.worlds?.length===12) {
  };
  if(window.__ALLY_ENABLE_QA===true)window.ALLY_STAGE21_ARCHITECTURE_QA={
   current:()=>V()&&({id:room.task.id,world:V().world,episode:V().episode}),
+  wallClear:()=>{if(!V())return true;if(!lastArt21||lastVenue21!==room.task.id)return null;
+   const a=lastArt21.getContext('2d').getImageData(0,0,1280,FLOOR).data;
+   for(let i=3;i<a.length;i+=4)if(a[i])return false;return true;
+  },
   families:Object.keys(aq21WorldColors).length
  };
 }

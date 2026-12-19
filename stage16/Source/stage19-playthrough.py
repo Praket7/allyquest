@@ -146,6 +146,22 @@ def run(spec,shared=None):
       if step<2:assert p.evaluate('ALLY_STAGE21_MECHANICS_QA.current().step')==step+1,(rid,mode,step,p.locator('#aq21-feedback').inner_text())
      assert not p.locator('#aq21-activity').is_visible()
      assert graph()['node']!=prior,(rid,'activity did not apply required graph edge')
+    if p.locator('#aq25-practice').is_visible():
+     # The room graph cannot advance until the actual new practice finishes.
+     # Exercise the accessible control path; dedicated Stage 25 tests also
+     # cover physical pointer input in every venue.
+     prior=graph()['node']
+     assert prior=='remaster-action',(rid,prior)
+     assert not PACK['rooms'][rid]['education']['emergency'],rid
+     for practice_step in range(3):
+      assert p.evaluate('ALLY_LIVING_ACTIVITY_QA.current().step')==practice_step
+      assert p.locator('#aq25-action').is_enabled()
+      p.locator('#aq25-action').click()
+      if practice_step<2:
+       assert p.locator('#aq25-practice').is_visible(),(rid,practice_step)
+       assert graph()['node']==prior,(rid,'early remaster completion')
+     assert not p.locator('#aq25-practice').is_visible()
+     assert graph()['node']=='remaster-review',(rid,'adult review bypassed')
     if p.locator('#aq-label-detective').is_visible():
      c=p.evaluate('ALLY_ROOM_QA.labelCase()');assert c and obj=='label';before=graph()['node'];assert p.locator('[data-answer=candidate]').is_disabled();shot('package');p.locator('[data-side=back]').click();shot('label')
      wrong=next(x for x in ('candidate','conflict','hold') if x!=c['products'][0]['expected']);p.locator('[data-answer='+wrong+']').click();assert graph()['node']==before and not p.evaluate('ALLY_ROOM_QA.labelCase().filed');assert 'Not quite' in p.locator('#aq-label-detective [role=status]').inner_text()

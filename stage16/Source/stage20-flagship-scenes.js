@@ -22,61 +22,6 @@ if(compiledPack.worlds?.length===12){
  const words=(str,x,y,w=230,size=12,c='#264854')=>spText(str,x,y,size,c,w);
  const star=(x,y,r,c)=>{rx.save();rx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.43:r;const X=x+Math.cos(a)*q,Y=y+Math.sin(a)*q;if(k)rx.lineTo(X,Y);else rx.moveTo(X,Y)}rx.closePath();rx.fillStyle=c;rx.fill();rx.restore()};
  const sign=(x,y,w,h,fill,border)=>{rx.save();rx.shadowColor='#1d374b47';rx.shadowBlur=9;rx.shadowOffsetY=5;box(x-5,y-5,w+10,h+10,border,6);rx.restore();box(x,y,w,h,fill,4);box(x+7,y+7,w-14,h-14,'#fff9eb24',2);stroke(x+8,y+8,x+w-8,y+8,'#ffffffa9',1.5)};
- function bespokeWall(id,p){
-  // Small purposeful environmental details, positioned against the existing
-  // real wall sets. Do not cover the original board, hoop, oven or windows.
-  rx.save();rx.globalAlpha=.93;
-  switch(id){
-   case 'w02-01':{
-    // Three school-day choice cards fixed to the existing chalkboard edge.
-    for(let i=0;i<3;i++){let x=690+i*35;box(x,169,29,23,['#f0dab1','#e3e5d1','#d6dfe8'][i],2);stroke(x+5,177,x+24,177,'#71847d',1);stroke(x+6,183,x+22,183,'#71847d',1);oval(x+14,171,2.5,2.5,'#ae8069');}
-    break;}
-   case 'w03-01':{
-    // Receiving scanners and an actual series of lot indicators, not a poster.
-    for(let i=0;i<5;i++){let x=560+i*60;box(x,81,37,6,'#bed3d4',1);oval(x+18,88,3,3,i<3?'#8fbcaa':'#e5c17d');}
-    break;}
-   case 'w04-01':{
-    // Warm bakery equipment highlights on the existing order shelf.
-    for(let i=0;i<4;i++){let x=585+i*62;oval(x,195,17,5,'#d4ba8f');oval(x,189,14,10,'#efdbad');stroke(x-9,185,x+5,184,'#fff3d0',1.4);}
-    break;}
-   case 'w05-01':{
-    // Weave an actual net beneath the already-rendered basketball hoop.
-    for(let i=0;i<6;i++){let x=613+i*11;stroke(x,176,x+(i-2.5)*2,204,'#f5ebd8a9',1.4);stroke(608+i*12,185,622+i*9,195,'#f5ebd8a0',1);}
-    break;}
-   case 'w06-01':{
-    // Extra glassware on the rear lab shelf.
-    for(let i=0;i<4;i++){let x=781+i*29;box(x-8,178,16,31,'#d4e9e5b6',3);box(x-6,194,12,11,['#9fd5cd','#b1c9db','#d8bbd7','#a7d1d6'][i],2);box(x-3,173,6,8,'#b7d1d3',1)}
-    break;}
-   case 'w07-01':{
-    // Framed student artwork and a real brush tray below the existing gallery.
-    for(let i=0;i<4;i++){let x=505+i*69;box(x-9,173,18,4,'#b08b70',1);stroke(x,170,x+3,155,['#bb8b86','#86aaa0','#b4a4ca','#d3b67c'][i],3);}
-    break;}
-   case 'w08-01':{
-    // Station route markers align to the existing route diagram.
-    for(let i=0;i<5;i++){let x=715+i*54;oval(x,105,7,7,'#f6e1ab');oval(x,105,3,3,'#50778a');}
-    break;}
-   case 'w09-01':{
-    // Planters on the sheltered back ledge.
-    for(let i=0;i<4;i++){let x=725+i*43;box(x-12,201,24,19,'#b98e68',3);for(let j=0;j<4;j++)oval(x-13+j*9,195-j%2*6,7,10,'#78a786');}
-    break;}
-   case 'w10-01':{
-    // Pinboards with discreet private contact markers.
-    for(let i=0;i<3;i++){let x=745+i*41;box(x,174,31,25,'#f1dfbf',3);oval(x+15,176,2,2,'#be877a');stroke(x+6,185,x+24,185,'#8d968b',1.3);}
-    break;}
-   case 'w11-01':{
-    // Non-food prize rosettes hanging from the fair stall.
-    for(let i=0;i<4;i++){let x=664+i*43;star(x,151,9,['#f1d18c','#a1cbb5','#d9a7af','#acb1dc'][i]);stroke(x,158,x,171,'#916f57',1);}
-    break;}
-   case 'w12-01':{
-    // A continuous fabric pennant string across the final celebration.
-    stroke(455,75,847,79,'#a78c6d',2);
-    for(let i=0;i<9;i++){let x=480+i*41;poly([[x,77],[x+29,77],[x+14,101]],['#f0c981','#a5c5a0','#d9aab0','#aeb7df'][i%4]);}
-    break;}
-  }
-  rx.restore();
- }
- const wall20=architecturalDetail;
- architecturalDetail=function(t,kind){wall20(t,kind);const id=room?.task.id;if(palettes[id]&&current())bespokeWall(id,t)};
  // The physical room changes after the player completes its flagship action.
  // This is painted behind people/items, never as a floating completion dialog.
  const detail20=drawDetailedItem;

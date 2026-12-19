@@ -66,8 +66,44 @@ if(compiledPack.worlds?.length===12){
  // Render the new atlas as a parallax strip at native-like scale, rather than
  // enlarging one square panel to fill the entire screen. Mirrored seams keep the
  // neighborhood continuous; foreground physics remains independent.
+ // Finite, non-repeating panoramic backgrounds. Never reflect, tile,
+ // stretch or wrap scenery; move a bounded camera window across one image.
  const baseBackground19=drawBackground;
- drawBackground=function(){const w=worldAt19(loadedLevel),im=art[w.backdrop];if(!w.character||!im?.complete||!im.naturalWidth)return baseBackground19();ctx.save();const top=-verticalPad,bottom=567;const sky=ctx.createLinearGradient(0,top,0,bottom);sky.addColorStop(0,'#96cce7');sky.addColorStop(.65,'#c9e0d6');sky.addColorStop(1,'#e6dfbf');ctx.fillStyle=sky;ctx.fillRect(0,top,cw,bottom-top+4);const hh=Math.max(420,bottom-top),ww=hh*im.naturalWidth/im.naturalHeight,offset=cam*.17,first=Math.floor(offset/ww)-1;for(let n=first;n*ww-offset<cw;n++){let x=n*ww-offset;ctx.save();ctx.translate(x,bottom-hh);if(Math.abs(n)%2){ctx.translate(ww,0);ctx.scale(-1,1)}ctx.drawImage(im,0,0,ww+.6,hh);ctx.restore()}const haze=ctx.createLinearGradient(0,bottom-105,0,bottom);haze.addColorStop(0,'#f7f0d000');haze.addColorStop(1,'#d9e4d443');ctx.fillStyle=haze;ctx.fillRect(0,bottom-105,cw,105);ctx.restore();};
+ let lastPanorama19=null;
+ function panoramaCrop19(iw,ih,vw,vh,progress,chapter=0,episode=0){
+  const cover=Math.max(vw/iw,vh/ih);
+  // A small overscan provides gentle horizontal parallax even when the
+  // viewport aspect ratio is wider than the illustration.
+  const zoom=cover*1.10;
+  const sw=vw/zoom,sh=vh/zoom;
+  const travel=Math.max(0,iw-sw);
+  const position=clamp(progress*.78+(chapter/4)*.18+(episode/4)*.04,0,1);
+  const sx=travel*position;
+  // Retain the ground-facing part of each illustration in wide viewports.
+  const sy=Math.max(0,ih-sh)*.68;
+  return {sx,sy,sw,sh,zoom,position};
+ }
+ drawBackground=function(){
+  const w=worldAt19(loadedLevel),im=art[w.backdrop];
+  if(!w.character||!im?.complete||!im.naturalWidth){
+   lastPanorama19=null;return baseBackground19();
+  }
+  const top=-verticalPad,bottom=567,vh=Math.max(1,bottom-top);
+  const q=panoramaCrop19(im.naturalWidth,im.naturalHeight,cw,vh,
+   clamp(cam/Math.max(1,world.width-cw),0,1),Math.floor((loadedLevel%25)/5),loadedLevel%5);
+  ctx.save();
+  ctx.drawImage(im,q.sx,q.sy,q.sw,q.sh,0,top,cw,vh);
+  ctx.restore();
+  if(window.__ALLY_ENABLE_QA===true)lastPanorama19={
+   asset:w.backdrop,world:w.id,source:[im.naturalWidth,im.naturalHeight],
+   crop:[q.sx,q.sy,q.sw,q.sh],destination:[0,top,cw,vh],
+   position:q.position,draws:1,mirrored:false,camera:cam
+  };
+ };
+ if(window.__ALLY_ENABLE_QA===true)window.ALLY_PANORAMA_QA={
+  last:()=>lastPanorama19,
+  crop:(iw,ih,vw,vh,progress,chapter=0,episode=0)=>panoramaCrop19(iw,ih,vw,vh,progress,chapter,episode)
+ };
  // Add world-specific external façades while keeping the same entry hit box and physics.
  const baseDoor19=doorArt;doorArt=function(t){const w=worldAt19(loadedLevel);if(!w.character)return baseDoor19(t);const x=t.x-cam;if(x<-180||x>cw+180)return;const done=world.state.done.has(t.id),i=Math.floor(loadedLevel/25),tone=w.color,bright='#fff0ce';ctx.save();ctx.translate(x,567);oval(0,-2,137,12,'#1b333e35');
   let g=ctx.createLinearGradient(-120,-230,120,0);g.addColorStop(0,'#f4e5c6');g.addColorStop(.5,'#d4c5ac');g.addColorStop(1,'#9c9b89');rect(-121,-231,242,231,g,8);ctx.save();ctx.beginPath();ctx.roundRect(-121,-231,242,231,8);ctx.clip();for(let j=0;j<9;j++){const y=-224+j*24;ctx.strokeStyle='#8c7c6c45';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-121,y);ctx.lineTo(121,y);for(let x=-120+(j%2)*22;x<121;x+=44){ctx.moveTo(x,y);ctx.lineTo(x,y+24)}ctx.stroke();}rect(-121,-231,242,231,'#fff1cf10',8);ctx.restore();rect(-121,-231,242,12,tone,4);rect(-121,-18,242,18,'#777d76',3);rect(-121,-18,242,4,'#e5d8be',2);for(const q of [-115,104]){rect(q,-225,11,207,'#ad9b82',3);rect(q+2,-225,3,207,'#f9e6c0',2)}

@@ -1,0 +1,68 @@
+{
+  "w19-bg-maplewood": {
+    "file": "maplewood.webp",
+    "world": "Maplewood School",
+    "source": "new-generated-illustration",
+    "sha256": "2664afe1a3536f5a146a9bb9d772247248d93a8910decf70c51e4fb21cd588ee"
+  },
+  "w19-bg-riverside": {
+    "file": "riverside.webp",
+    "world": "Riverside Market",
+    "source": "retained-original-generated-world-art",
+    "sha256": "a8c0843a8b1d75cb746bb0ac02c395d2bde994bb749e035fee5fe17713f9e3d5"
+  },
+  "w19-bg-baker-row": {
+    "file": "baker-row.webp",
+    "world": "Baker’s Row",
+    "source": "retained-original-generated-world-art",
+    "sha256": "cbb260d8ca91aa8f857c40f9c3756bb83d957b007cfc9fd387d86b28f63dc1e2"
+  },
+  "w19-bg-cedar-sports": {
+    "file": "cedar-sports.webp",
+    "world": "Cedar Sports Park",
+    "source": "new-generated-illustration",
+    "sha256": "deb4234589519e16e59b158df07f8784f358ff08fefa00f87487c93ff7fae70e"
+  },
+  "w19-bg-discovery": {
+    "file": "discovery.webp",
+    "world": "Discovery Campus",
+    "source": "new-generated-illustration",
+    "sha256": "638d5c23ee63860afb8cd13f7f5853a1764e700a872ba6f715206a32f9366ed1"
+  },
+  "w19-bg-arts-quarter": {
+    "file": "arts-quarter.webp",
+    "world": "Arts Quarter",
+    "source": "retained-original-generated-world-art",
+    "sha256": "da901577ab5aed7345c6620f77c0be4f526c4e08a6751fe625d0ebfe6ea6b05c"
+  },
+  "w19-bg-crossroads": {
+    "file": "crossroads.webp",
+    "world": "Crossroads Station",
+    "source": "new-generated-illustration",
+    "sha256": "2829eeaf289a5e4ce37eaf0e197c8d8fa2000bd53a148148411198fd70e30580"
+  },
+  "w19-bg-willow-park": {
+    "file": "willow-park.webp",
+    "world": "Willow Nature Park",
+    "source": "retained-original-generated-world-art",
+    "sha256": "e8e3d85f62d4a74df35179fad145b5e6c4bd7d1c6920da415c8791822a70b2ab"
+  },
+  "w19-bg-helping-hands": {
+    "file": "helping-hands.webp",
+    "world": "Helping Hands Center",
+    "source": "retained-original-generated-world-art",
+    "sha256": "d142f4ad903d3442149658a0ba54681e1a1af576096f37c89dd50267ef6e65d8"
+  },
+  "w19-bg-lantern-fair": {
+    "file": "lantern-fair.webp",
+    "world": "Lantern Fairgrounds",
+    "source": "retained-original-generated-world-art",
+    "sha256": "d2c7d87e656f9fe4e664b824d5ab120d4e257ff432bb1a89dea64118c24d6f63"
+  },
+  "w19-bg-friendship-festival": {
+    "file": "friendship-festival.webp",
+    "world": "Friendship Festival",
+    "source": "retained-original-generated-world-art",
+    "sha256": "1ee27dea5791ec4cfc76176dda318efc5089df238d0292c7d3d66b95a7f52c51"
+  }
+}
